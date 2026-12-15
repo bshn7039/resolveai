@@ -1,6 +1,6 @@
 <?php
 /**
- * ResolveAI — Session Login Handler (Exp 10, Program 3a)
+ * ResolveAI — Workspace Session Login
  */
 
 declare(strict_types=1);
@@ -25,9 +25,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
         $error = 'Security token expired. Please try signing in again.';
     } elseif (!filter_var($emailValue, FILTER_VALIDATE_EMAIL) || $password === '') {
-        $error = 'Enter a valid email and password.';
+        $error = 'Enter a valid work email and password.';
     } else {
-        $stmt = $pdo->prepare('SELECT id, full_name, password_hash, role FROM users WHERE email = ?');
+        $stmt = $pdo->prepare('SELECT id, full_name, company_name, password_hash, role FROM users WHERE email = ?');
         $stmt->execute([$emailValue]);
         $user = $stmt->fetch();
 
@@ -35,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             session_regenerate_id(true);
             $_SESSION['user_id'] = (int) $user['id'];
             $_SESSION['full_name'] = (string) $user['full_name'];
+            $_SESSION['company_name'] = (string) $user['company_name'];
             $_SESSION['role'] = (string) $user['role'];
             header('Location: dashboard.php');
             exit;
@@ -48,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login — ResolveAI</title>
+  <title>Sign In — ResolveAI Service Desk</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/validate.js" defer></script>
 </head>
@@ -56,15 +57,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <header>
     <nav aria-label="Main Navigation">
       <a href="index.html" class="brand">
-        <img src="assets/logo.png" alt="ResolveAI logo" width="40" height="40">
+        <img src="assets/logo.png" alt="ResolveAI logo" width="36" height="36">
         <span>ResolveAI</span>
+        <span class="brand-tag">Service Desk</span>
       </a>
       <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="help.html">Help Centre</a>
-        <a href="login.php">Login</a>
-        <a href="register.php">Register</a>
+        <a href="index.html">Product</a>
+        <a href="about.html">Security &amp; SLA</a>
+        <a href="help.html">Knowledge Base</a>
+        <a href="login.php">Sign In</a>
+        <a href="register.php" class="btn btn-primary btn-sm">Start Workspace</a>
         <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
       </div>
     </nav>
@@ -73,10 +75,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <main class="container">
     <section class="auth-card">
       <h1>Sign In to ResolveAI</h1>
-      <p>Access your support dashboard, AI assistant, and live ticket threads.</p>
+      <p class="muted-text">Access your customer support portal or agent operations console.</p>
 
       <?php if ($registered): ?>
-        <div class="alert alert-success">Account created! Please sign in below.</div>
+        <div class="alert alert-success">Workspace account created! Please sign in below.</div>
       <?php endif; ?>
 
       <?php if ($error !== ''): ?>
@@ -88,8 +90,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <form id="loginForm" action="login.php" method="post" novalidate>
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <div class="form-group">
-          <label for="loginEmail">Institutional Email</label>
-          <input type="email" id="loginEmail" name="email" value="<?= e($emailValue) ?>" placeholder="student@campus.edu" required>
+          <label for="loginEmail">Work Email</label>
+          <input type="email" id="loginEmail" name="email" value="<?= e($emailValue) ?>" placeholder="you@company.com" required>
         </div>
         <div class="form-group">
           <label for="loginPassword">Password</label>
@@ -97,12 +99,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
         <button type="submit" class="btn btn-primary">Sign In</button>
       </form>
-      <p class="auth-switch">New to ResolveAI? <a href="register.php">Create an account</a></p>
+      <p class="auth-switch">New organization? <a href="register.php">Create a free workspace</a></p>
     </section>
   </main>
 
   <footer>
-    <p>&copy; 2026 ResolveAI Helpdesk · CE 209 Web Programming</p>
+    <p>&copy; 2026 ResolveAI Inc. · Enterprise AI Service Desk Platform</p>
   </footer>
 </body>
 </html>

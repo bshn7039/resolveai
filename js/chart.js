@@ -1,6 +1,6 @@
-/* ResolveAI — Hand-Drawn HTML5 Canvas Status Chart (Exp 06) */
+/* ResolveAI — HTML5 Canvas Queue Analytics Chart */
 (function () {
-  let lastCounts = { Open: 5, 'In Progress': 3, Resolved: 8 };
+  let lastCounts = { Open: 0, 'In Progress': 0, 'Waiting on Customer': 0, Resolved: 0 };
 
   function drawStatusChart(canvas, counts) {
     if (!canvas || !canvas.getContext) return;
@@ -10,8 +10,8 @@
 
     const w = canvas.width;
     const h = canvas.height;
-    const padLeft = 40;
-    const padRight = 24;
+    const padLeft = 36;
+    const padRight = 18;
     const padTop = 26;
     const padBottom = 38;
     const plotW = w - padLeft - padRight;
@@ -22,13 +22,13 @@
     const entries = [
       { label: 'Open', value: Number(lastCounts.Open || 0), color: '#ef4444' },
       { label: 'In Progress', value: Number(lastCounts['In Progress'] || 0), color: '#f59e0b' },
+      { label: 'Waiting', value: Number(lastCounts['Waiting on Customer'] || 0), color: '#8b5cf6' },
       { label: 'Resolved', value: Number(lastCounts.Resolved || 0), color: '#10b981' },
     ];
 
-    const maxVal = Math.max(5, ...entries.map((e) => e.value));
+    const maxVal = Math.max(4, ...entries.map((e) => e.value));
 
-    // Horizontal guide lines
-    ctx.strokeStyle = isDark ? '#334155' : '#e2e8f0';
+    ctx.strokeStyle = isDark ? '#263248' : '#e2e8f0';
     ctx.lineWidth = 1;
     ctx.font = '12px system-ui, sans-serif';
     ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
@@ -44,9 +44,8 @@
       ctx.fillText(String(tickVal), padLeft - 8, y + 4);
     }
 
-    // Bars
     const slotW = plotW / entries.length;
-    const barW = Math.min(64, slotW * 0.55);
+    const barW = Math.min(54, slotW * 0.54);
 
     entries.forEach((item, i) => {
       const barH = (item.value / maxVal) * plotH;
@@ -56,13 +55,11 @@
       ctx.fillStyle = item.color;
       ctx.fillRect(x, y, barW, barH);
 
-      // Value above bar
       ctx.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
       ctx.font = 'bold 13px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(String(item.value), x + barW / 2, Math.max(14, y - 6));
 
-      // Label below axis
       ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
       ctx.font = '12px system-ui, sans-serif';
       ctx.fillText(item.label, x + barW / 2, h - 12);

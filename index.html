@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ResolveAI — AI-Powered IT Helpdesk</title>
+  <title>ResolveAI — Enterprise AI Service Desk &amp; Support Ticketing</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/validate.js" defer></script>
   <script src="js/chart.js" defer></script>
@@ -13,15 +13,16 @@
   <header>
     <nav aria-label="Main Navigation">
       <a href="index.html" class="brand">
-        <img src="assets/logo.png" alt="ResolveAI logo" width="40" height="40">
+        <img src="assets/logo.png" alt="ResolveAI logo" width="36" height="36">
         <span>ResolveAI</span>
+        <span class="brand-tag">Service Desk</span>
       </a>
       <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="help.html">Help Centre</a>
-        <a href="login.php">Login</a>
-        <a href="register.php">Register</a>
+        <a href="index.html">Product</a>
+        <a href="about.html">Security &amp; SLA</a>
+        <a href="help.html">Knowledge Base</a>
+        <a href="login.php">Sign In</a>
+        <a href="register.php" class="btn btn-primary btn-sm">Start Workspace</a>
         <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
       </div>
     </nav>
@@ -29,64 +30,96 @@
 
   <main class="container">
     <section class="hero">
-      <h1>ResolveAI IT Helpdesk &amp; Support Ticketing</h1>
-      <p>Report campus technical issues, get instant Level-1 AI troubleshooting, and track live ticket resolution with our IT support team.</p>
-      <p style="color: #b91c1c; font-weight: 600;">Urgent classroom or lab outage? Sign in and mark priority High for 15-minute triage.</p>
+      <div class="hero-eyebrow">
+        <span class="live-dot"></span>
+        AI-Native IT &amp; Product Support Platform
+      </div>
+      <h1>Resolve customer and IT tickets 3x faster with automated AI triage.</h1>
+      <p>Built for SaaS teams, MSPs, and enterprise IT desks. Deflect repetitive Level-1 tickets with DeepSeek-powered diagnostics, route incidents with SLA timers, and collaborate with internal agent notes.</p>
+      <p style="color: #b91c1c; font-weight: 600;">P1 / Critical incident response SLA: under 15 minutes with automated escalation.</p>
       <div class="hero-actions">
-        <a href="register.php" class="btn btn-primary">Create an Account</a>
-        <a href="login.php" class="btn btn-outline">Sign In</a>
-        <a href="help.html" class="btn btn-outline">Self-Help Guides</a>
+        <a href="register.php" class="btn btn-primary">Create Free Workspace Account</a>
+        <a href="login.php" class="btn btn-outline">Customer / Agent Sign In</a>
+        <a href="help.html" class="btn btn-outline">Explore Knowledge Base</a>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Platform Benchmarks">
+      <div class="kpi-card">
+        <div class="kpi-label">Level-1 Deflection</div>
+        <div class="kpi-value">48%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg. First Response</div>
+        <div class="kpi-value">6 min</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">SLA Compliance</div>
+        <div class="kpi-value">99.4%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Audit Exports</div>
+        <div class="kpi-value">CSV &amp; XML</div>
       </div>
     </section>
 
     <section class="section">
-      <h2>How ResolveAI Works <span class="badge badge-resolved"><span class="live-dot"></span> AI Active</span></h2>
+      <h2>Built for Multi-Product Support Teams</h2>
       <div class="cards">
         <article class="card">
-          <h3>1. Ask the AI Assistant</h3>
-          <p>Describe Wi-Fi, projector, password, or lab PC issues and receive safe Level-1 troubleshooting steps immediately.</p>
+          <h3>1. Instant AI Triage &amp; Deflection</h3>
+          <p>DeepSeek AI analyzes incoming issues, suggests safe troubleshooting steps, and auto-classifies Category, Priority, and Product Area.</p>
         </article>
         <article class="card">
-          <h3>2. Auto-Triage &amp; Submit</h3>
-          <p>Escalate unresolved issues with suggested Category, Priority, and optional Campus Location tagging.</p>
+          <h3>2. SLA Timers &amp; Agent Routing</h3>
+          <p>Assign engineers, track live SLA deadlines across Critical to Low tiers, and collaborate privately using internal agent-only notes.</p>
         </article>
         <article class="card">
-          <h3>3. Live Tracking &amp; Reply</h3>
-          <p>Track status updates (<span class="badge badge-open">Open</span> <span class="badge badge-progress">In Progress</span> <span class="badge badge-resolved">Resolved</span>) and reply in real time.</p>
+          <h3>3. Customer Portal &amp; Audit Exports</h3>
+          <p>Customers filter tickets in real time (<span class="badge badge-open">Open</span> <span class="badge badge-progress">In Progress</span> <span class="badge badge-resolved">Resolved</span>) and download XML or CSV reports.</p>
         </article>
       </div>
     </section>
 
     <section class="section">
-      <h2>Live Campus Ticket Overview (Sample Analytics)</h2>
+      <h2>Live Service Desk Preview</h2>
       <div class="two-col">
         <div class="card">
-          <p class="muted-text">Rendered with HTML5 <code>&lt;canvas&gt;</code>; automatically connects to MySQL &amp; Flask stats after sign-in.</p>
-          <canvas id="statusChart" width="460" height="220" data-remote="true" aria-label="Ticket status bar chart"></canvas>
+          <h3>Real-Time Queue Analytics</h3>
+          <p class="muted-text">Interactive HTML5 Canvas chart synchronized with live queue filters.</p>
+          <canvas id="statusChart" width="460" height="220" data-remote="true" aria-label="Ticket status analytics chart"></canvas>
         </div>
         <div class="card">
-          <h3>Attach Campus Location (Geolocation API)</h3>
-          <p class="muted-text">Test how technicians locate a classroom or lab PC when raising a ticket.</p>
+          <h3>Site &amp; Office Dispatch Tagging</h3>
+          <p class="muted-text">Attach verified office coordinates or site details for on-premise hardware dispatch.</p>
           <div class="form-group">
-            <label for="locationInput">Location / Coordinates</label>
-            <input type="text" id="locationInput" placeholder="e.g. Lab 302 or click Attach">
+            <label for="locationInput">Office / Site Coordinates</label>
+            <input type="text" id="locationInput" placeholder="e.g. HQ Floor 4 or click Attach">
           </div>
-          <button type="button" id="locateBtn" class="btn btn-outline btn-sm">Attach My Location</button>
+          <button type="button" id="locateBtn" class="btn btn-outline btn-sm">Attach Current Location</button>
           <p id="geoStatus" class="muted-text" aria-live="polite"></p>
         </div>
       </div>
     </section>
 
     <section class="section" id="ticketBoard" data-source="data/tickets.json" data-clickable="false">
-      <h2>Live AJAX Ticket Preview (JSON Feed)</h2>
+      <h2>Interactive Multi-Company Ticket Queue</h2>
       <div class="card">
         <div class="filter-bar">
-          <input type="search" id="ticketSearch" placeholder="Search by code, title, category or location..." aria-label="Search tickets">
+          <input type="search" id="ticketSearch" placeholder="Search by ticket ID, title, product, company or site..." aria-label="Search tickets">
           <select id="statusFilter" aria-label="Filter by status">
             <option value="">All Statuses</option>
             <option value="Open">Open</option>
             <option value="In Progress">In Progress</option>
+            <option value="Waiting on Customer">Waiting on Customer</option>
             <option value="Resolved">Resolved</option>
+          </select>
+          <select id="priorityFilter" aria-label="Filter by priority">
+            <option value="">All Priorities</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
           </select>
         </div>
         <p id="ticketCount" class="muted-text"></p>
@@ -95,20 +128,44 @@
     </section>
 
     <section class="section">
-      <h2>Core Capabilities</h2>
-      <div class="card">
-        <ul class="feature-list">
-          <li>Role-based portals for Students/Staff and IT Administrators</li>
-          <li>Live AJAX status filtering and Canvas status analytics</li>
-          <li>Optional campus geolocation tagging for faster technician dispatch</li>
-          <li>Downloadable XML ticket reports for audit records</li>
-        </ul>
+      <h2>Commercial Licensing Plans</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Growth</h3>
+          <p class="price-tag">$29 <span>/ agent / mo</span></p>
+          <p class="muted-text">For fast-moving SaaS startups &amp; product teams.</p>
+          <ul>
+            <li>Unlimited customer portal users</li>
+            <li>Live AJAX ticket search &amp; filtering</li>
+            <li>CSV &amp; XML compliance exports</li>
+          </ul>
+        </article>
+        <article class="card pricing-featured">
+          <h3>Business AI</h3>
+          <p class="price-tag">$69 <span>/ agent / mo</span></p>
+          <p class="muted-text">Full DeepSeek AI triage, drafting &amp; SLA routing.</p>
+          <ul>
+            <li>AI Level-1 deflection &amp; auto-triage</li>
+            <li>AI-drafted agent replies &amp; internal notes</li>
+            <li>Priority SLA tracking &amp; Canvas analytics</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Enterprise</h3>
+          <p class="price-tag">Custom <span>annual</span></p>
+          <p class="muted-text">For MSPs &amp; multi-region IT organizations.</p>
+          <ul>
+            <li>Dedicated on-premise / VPC deployment</li>
+            <li>Custom DeepSeek / private LLM endpoints</li>
+            <li>99.95% uptime SLA &amp; dedicated onboarding</li>
+          </ul>
+        </article>
       </div>
     </section>
   </main>
 
   <footer>
-    <p>&copy; 2026 ResolveAI Helpdesk · CE 209 Web Programming Mini Project</p>
+    <p>&copy; 2026 ResolveAI Inc. · Enterprise AI Service Desk Platform</p>
   </footer>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Help Centre — ResolveAI</title>
+  <title>Knowledge Base — ResolveAI Service Desk</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/validate.js" defer></script>
 </head>
@@ -11,15 +11,16 @@
   <header>
     <nav aria-label="Main Navigation">
       <a href="index.html" class="brand">
-        <img src="assets/logo.png" alt="ResolveAI logo" width="40" height="40">
+        <img src="assets/logo.png" alt="ResolveAI logo" width="36" height="36">
         <span>ResolveAI</span>
+        <span class="brand-tag">Service Desk</span>
       </a>
       <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="help.html">Help Centre</a>
-        <a href="login.php">Login</a>
-        <a href="register.php">Register</a>
+        <a href="index.html">Product</a>
+        <a href="about.html">Security &amp; SLA</a>
+        <a href="help.html">Knowledge Base</a>
+        <a href="login.php">Sign In</a>
+        <a href="register.php" class="btn btn-primary btn-sm">Start Workspace</a>
         <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
       </div>
     </nav>
@@ -27,56 +28,56 @@
 
   <main class="container">
     <section class="section">
-      <h1>Self-Help Troubleshooting Centre</h1>
-      <p>Watch our quick video walkthrough or listen to the audio tip before raising a support ticket.</p>
+      <h1>Self-Service Knowledge Base &amp; Runbooks</h1>
+      <p class="muted-text">Empower customers and employees to resolve common Network, SSO, and Device issues in seconds before escalating to an engineer.</p>
     </section>
 
     <section class="section cards">
       <article class="card">
-        <h2>Video Guide: Fixing Campus Wi-Fi</h2>
+        <h2>Video Runbook: VPN &amp; Gateway Recovery</h2>
         <video class="media-player" controls preload="metadata" poster="assets/video-poster.png">
           <source src="assets/wifi-fix.mp4" type="video/mp4">
-          Your browser does not support HTML5 video. Follow the Wi-Fi checklist below.
+          Your browser does not support HTML5 video. Follow the Network runbook below.
         </video>
-        <p class="muted-text">Add your team screen recording at <code>assets/wifi-fix.mp4</code> (15–30s).</p>
+        <p class="muted-text">Step-by-step walkthrough for clearing stale VPN tunnels and verifying DNS resolution.</p>
       </article>
 
       <article class="card">
-        <h2>Audio Tip: Strong Password &amp; Portal Login</h2>
+        <h2>Audio Briefing: SSO &amp; MFA Best Practices</h2>
         <audio class="media-player" controls preload="metadata">
           <source src="assets/password-tip.wav" type="audio/wav">
           <source src="assets/password-tip.mp3" type="audio/mpeg">
           Your browser does not support HTML5 audio.
         </audio>
-        <p class="muted-text">Includes a playable chime sample (<code>assets/password-tip.wav</code>); drop in <code>password-tip.mp3</code> anytime.</p>
+        <p class="muted-text">Quick 60-second onboarding briefing on SAML SSO lockouts and strong credential policies.</p>
       </article>
     </section>
 
     <section class="section card">
-      <h2>Quick Checklists</h2>
+      <h2>Standard Troubleshooting Playbooks</h2>
       <ul>
         <li>
-          <strong>Campus Wi-Fi Drops</strong>
+          <strong>Corporate VPN &amp; Network Drops</strong>
           <ol>
-            <li>Toggle Wi-Fi off for 10 seconds and reconnect to <code>Campus-5G</code>.</li>
-            <li>Forget the network and re-enter your Roll/Employee credentials.</li>
-            <li>Verify proxy settings are set to Auto-Detect.</li>
+            <li>Disconnect and reconnect the WireGuard/OpenVPN client and switch to the nearest regional gateway.</li>
+            <li>Flush local DNS cache and confirm split-tunneling routes are active.</li>
+            <li>If multiple team members are impacted, raise a <strong>Critical</strong> ticket with site location attached.</li>
           </ol>
         </li>
         <li>
-          <strong>Account &amp; Password Issues</strong>
+          <strong>SSO, Okta &amp; Account Lockouts</strong>
           <ol>
-            <li>Check Caps Lock and verify you are using your registered institutional email.</li>
-            <li>Use at least 8 characters with letters and numbers when registering.</li>
+            <li>Verify your corporate email domain and ensure system clock drift is under 30 seconds for TOTP/SAML.</li>
+            <li>Wait 5 minutes after 5 failed attempts or request an admin unlock via the portal.</li>
           </ol>
         </li>
       </ul>
-      <p>Still stuck? <a href="login.php">Sign in to raise a ticket</a> or ask our AI assistant on the dashboard.</p>
+      <p>Need engineering assistance? <a href="login.php">Sign in to the Service Desk</a> to run AI diagnostics or open a tracked ticket.</p>
     </section>
   </main>
 
   <footer>
-    <p>&copy; 2026 ResolveAI Helpdesk · CE 209 Web Programming</p>
+    <p>&copy; 2026 ResolveAI Inc. · Enterprise AI Service Desk Platform</p>
   </footer>
 </body>
 </html>

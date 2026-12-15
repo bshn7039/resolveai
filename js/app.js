@@ -1,12 +1,14 @@
-/* ResolveAI — Geolocation, AJAX Ticket Board & AI Assistant (Exp 08–11) */
+/* ResolveAI — Geolocation, Multi-Filter Queue, KPIs & DeepSeek AI Console */
 (function () {
   function badgeClassForStatus(status) {
     if (status === 'Open') return 'badge badge-open';
     if (status === 'In Progress') return 'badge badge-progress';
+    if (status === 'Waiting on Customer') return 'badge badge-waiting';
     return 'badge badge-resolved';
   }
 
   function badgeClassForPriority(priority) {
+    if (priority === 'Critical') return 'badge badge-critical';
     if (priority === 'High') return 'badge badge-high';
     if (priority === 'Medium') return 'badge badge-medium';
     return 'badge badge-low';
@@ -20,24 +22,24 @@
 
     btn.addEventListener('click', () => {
       if (!navigator.geolocation) {
-        if (status) status.textContent = 'Geolocation is not supported by your browser. Enter room/lab manually.';
+        if (status) status.textContent = 'Geolocation not supported. Enter office or site manually.';
         return;
       }
       btn.disabled = true;
-      if (status) status.textContent = 'Detecting campus coordinates...';
+      if (status) status.textContent = 'Detecting current coordinates...';
 
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
           input.value = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`;
-          if (status) status.textContent = 'Location attached successfully.';
+          if (status) status.textContent = 'Site coordinates attached.';
           btn.disabled = false;
         },
         (err) => {
           if (status) {
             status.textContent =
               err.code === 1
-                ? 'Location permission denied. You can still type your room (e.g. Lab 302).'
-                : 'Unable to fetch location right now. Type your room manually.';
+                ? 'Location permission denied. Enter your office or site manually.'
+                : 'Unable to fetch coordinates right now. Enter site manually.';
           }
           btn.disabled = false;
         },
@@ -50,7 +52,7 @@
     if (!tickets.length) {
       const empty = document.createElement('p');
       empty.className = 'muted-text';
-      empty.textContent = 'No matching tickets found.';
+      empty.textContent = 'No matching incidents found.';
       container.replaceChildren(empty);
       return;
     }
@@ -63,22 +65,31 @@
       const header = document.createElement('div');
       header.className = 'ticket-header';
 
-      const codeEl = document.createElement('strong');
-      codeEl.textContent = t.ticket_code;
+      const leftMeta = document.createElement('span');
+      leftMeta.className = 'muted-text';
+      leftMeta.textContent = `${t.ticket_code} · ${t.product_area || 'Core Platform'}${t.company_name ? ` · ${t.company_name}` : ''}`;
 
-      const statusBadge = document.createElement('span');
-      statusBadge.className = badgeClassForStatus(t.status);
-      statusBadge.textContent = t.status;
+      const badgeGroup = document.createElement('div');
+      badgeGroup.className = 'badge-group';
 
       const prioBadge = document.createElement('span');
       prioBadge.className = badgeClassForPriority(t.priority);
       prioBadge.textContent = t.priority;
 
-      const badgeGroup = document.createElement('div');
-      badgeGroup.className = 'badge-group';
+      const statusBadge = document.createElement('span');
+      statusBadge.className = badgeClassForStatus(t.status);
+      statusBadge.textContent = t.status;
+
       badgeGroup.append(prioBadge, statusBadge);
 
-      header.append(codeEl, badgeGroup);
+      if (Number(t.sla_breached) === 1) {
+        const slaBadge = document.createElement('span');
+        slaBadge.className = 'badge badge-critical';
+        slaBadge.textContent = 'SLA Breached';
+        badgeGroup.appendChild(slaBadge);
+      }
+
+      header.append(leftMeta, badgeGroup);
 
       const titleEl = document.createElement('h3');
       titleEl.className = 'ticket-title';
@@ -93,8 +104,11 @@
 
       const meta = document.createElement('p');
       meta.className = 'muted-text';
-      const locText = t.location ? ` · Location: ${t.location}` : '';
-      meta.textContent = `${t.category}${locText} · ${t.created_at}`;
+      const parts = [t.category];
+      if (t.assignee_name) parts.push(`Owner: ${t.assignee_name}`);
+      if (t.location) parts.push(`Site: ${t.location}`);
+      if (t.sla_due_at) parts.push(`SLA: ${t.sla_due_at}`);
+      meta.textContent = parts.join(' · ');
 
       card.append(header, titleEl, meta);
       fragment.appendChild(card);
@@ -104,13 +118,24 @@
   }
 
   function computeStatusCounts(tickets) {
-    const counts = { Open: 0, 'In Progress': 0, Resolved: 0 };
+    const counts = { Open: 0, 'In Progress': 0, 'Waiting on Customer': 0, Resolved: 0, total: tickets.length };
     tickets.forEach((t) => {
       if (Object.prototype.hasOwnProperty.call(counts, t.status)) {
         counts[t.status] += 1;
       }
     });
     return counts;
+  }
+
+  function updateKpis(stats) {
+    const totalEl = document.querySelector('#kpiTotal');
+    const openEl = document.querySelector('#kpiOpen');
+    const progEl = document.querySelector('#kpiProgress');
+    const resEl = document.querySelector('#kpiResolved');
+    if (totalEl) totalEl.textContent = String(stats.total ?? 0);
+    if (openEl) openEl.textContent = String(stats.Open ?? 0);
+    if (progEl) progEl.textContent = String((stats['In Progress'] ?? 0) + (stats['Waiting on Customer'] ?? 0));
+    if (resEl) resEl.textContent = String(stats.Resolved ?? 0);
   }
 
   function initTicketBoard() {
@@ -120,6 +145,8 @@
     const listEl = document.querySelector('#ticketList');
     const searchEl = document.querySelector('#ticketSearch');
     const statusEl = document.querySelector('#statusFilter');
+    const priorityEl = document.querySelector('#priorityFilter');
+    const categoryEl = document.querySelector('#categoryFilter');
     const countEl = document.querySelector('#ticketCount');
     const source = board.dataset.source || 'data/tickets.json';
     const isApi = source.endsWith('.php');
@@ -130,6 +157,8 @@
     async function loadTickets() {
       const q = (searchEl?.value || '').trim();
       const status = statusEl?.value || '';
+      const priority = priorityEl?.value || '';
+      const category = categoryEl?.value || '';
 
       try {
         let url = source;
@@ -137,6 +166,8 @@
           const params = new URLSearchParams();
           if (q) params.set('q', q);
           if (status) params.set('status', status);
+          if (priority) params.set('priority', priority);
+          if (category) params.set('category', category);
           url = `${source}?${params.toString()}`;
         }
 
@@ -150,26 +181,31 @@
         if (!isApi) {
           tickets = tickets.filter((t) => {
             const matchesStatus = !status || t.status === status;
-            const hay = `${t.ticket_code} ${t.title} ${t.category} ${t.location || ''}`.toLowerCase();
+            const matchesPrio = !priority || t.priority === priority;
+            const matchesCat = !category || t.category === category;
+            const hay = `${t.ticket_code} ${t.title} ${t.product_area || ''} ${t.company_name || ''} ${t.category} ${t.location || ''}`.toLowerCase();
             const matchesQ = !q || hay.includes(q.toLowerCase());
-            return matchesStatus && matchesQ;
+            return matchesStatus && matchesPrio && matchesCat && matchesQ;
           });
         }
 
         if (countEl) {
-          countEl.textContent = `${tickets.length} ticket${tickets.length === 1 ? '' : 's'} shown`;
+          countEl.textContent = `${tickets.length} incident${tickets.length === 1 ? '' : 's'} shown`;
         }
         renderTicketRows(listEl, tickets, clickable);
 
+        const activeStats = stats || computeStatusCounts(tickets);
+        updateKpis(activeStats);
+
         const canvas = document.querySelector('#statusChart');
         if (canvas && window.ResolveChart) {
-          window.ResolveChart.drawStatusChart(canvas, stats || computeStatusCounts(tickets));
+          window.ResolveChart.drawStatusChart(canvas, activeStats);
         }
       } catch (err) {
         if (listEl) {
           const msg = document.createElement('p');
           msg.className = 'muted-text';
-          msg.textContent = 'Could not load tickets. Make sure the page is served via XAMPP (http://localhost/ResolveAI/).';
+          msg.textContent = 'Unable to load ticket queue. Serve this workspace over HTTP/HTTPS (e.g. Apache/XAMPP).';
           listEl.replaceChildren(msg);
         }
       }
@@ -180,6 +216,8 @@
       debounceTimer = setTimeout(loadTickets, 200);
     });
     statusEl?.addEventListener('change', loadTickets);
+    priorityEl?.addEventListener('change', loadTickets);
+    categoryEl?.addEventListener('change', loadTickets);
 
     loadTickets();
   }
@@ -189,6 +227,7 @@
     const promptEl = document.querySelector('#aiPrompt');
     const box = document.querySelector('#aiResponseBox');
     const replyEl = document.querySelector('#aiReplyText');
+    const prodBadge = document.querySelector('#aiProdBadge');
     const catBadge = document.querySelector('#aiCatBadge');
     const prioBadge = document.querySelector('#aiPrioBadge');
     const sourceTag = document.querySelector('#aiSourceTag');
@@ -211,12 +250,13 @@
         const res = await fetch('php/ai_proxy.php', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ message }),
+          body: JSON.stringify({ action: 'chat', message }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'AI request failed');
 
         lastSuggestion = {
+          productArea: data.suggested_product_area || 'Core Platform',
           category: data.suggested_category || 'Other',
           priority: data.suggested_priority || 'Medium',
           message,
@@ -224,6 +264,7 @@
 
         if (box) box.hidden = false;
         if (replyEl) replyEl.textContent = data.reply || 'No response received.';
+        if (prodBadge) prodBadge.textContent = `Product: ${lastSuggestion.productArea}`;
         if (catBadge) catBadge.textContent = `Category: ${lastSuggestion.category}`;
         if (prioBadge) {
           prioBadge.className = badgeClassForPriority(lastSuggestion.priority);
@@ -235,17 +276,19 @@
         if (replyEl) replyEl.textContent = err.message || 'Unable to reach AI assistant.';
       } finally {
         askBtn.disabled = false;
-        askBtn.textContent = 'Ask AI Assistant';
+        askBtn.textContent = 'Analyze with DeepSeek AI';
       }
     });
 
     applyBtn?.addEventListener('click', () => {
       if (!lastSuggestion) return;
+      const prodSelect = document.querySelector('#productArea');
       const catSelect = document.querySelector('#ticketCategory');
       const prioSelect = document.querySelector('#ticketPriority');
       const descEl = document.querySelector('#ticketDesc');
       const titleEl = document.querySelector('#ticketTitle');
 
+      if (prodSelect) prodSelect.value = lastSuggestion.productArea;
       if (catSelect) catSelect.value = lastSuggestion.category;
       if (prioSelect) prioSelect.value = lastSuggestion.priority;
       if (descEl && !descEl.value.trim()) descEl.value = lastSuggestion.message;
@@ -255,9 +298,42 @@
     });
   }
 
+  function initAiReplyDraft() {
+    const draftBtn = document.querySelector('#aiDraftBtn');
+    const replyBox = document.querySelector('#replyMessage');
+    if (!draftBtn || !replyBox) return;
+
+    draftBtn.addEventListener('click', async () => {
+      draftBtn.disabled = true;
+      draftBtn.textContent = 'Drafting...';
+      try {
+        const res = await fetch('php/ai_proxy.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            action: 'draft_reply',
+            title: draftBtn.dataset.title || '',
+            description: draftBtn.dataset.description || '',
+            category: draftBtn.dataset.category || '',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to draft reply');
+        replyBox.value = data.draft || '';
+        replyBox.focus();
+      } catch (err) {
+        alert(err.message || 'Unable to generate AI draft right now.');
+      } finally {
+        draftBtn.disabled = false;
+        draftBtn.textContent = 'Draft Reply with DeepSeek AI';
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initGeolocation();
     initTicketBoard();
     initAiAssistant();
+    initAiReplyDraft();
   });
 })();

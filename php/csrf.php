@@ -1,6 +1,6 @@
 <?php
 /**
- * ResolveAI — Session, CSRF, Authorization & Escaping Helpers
+ * ResolveAI — Session, CSRF, Role Authorization & Escaping Helpers
  */
 
 declare(strict_types=1);
@@ -21,6 +21,16 @@ function start_secure_session(): void
 function e(?string $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function is_staff(): bool
+{
+    return in_array((string) ($_SESSION['role'] ?? ''), ['agent', 'admin'], true);
+}
+
+function is_admin(): bool
+{
+    return (string) ($_SESSION['role'] ?? '') === 'admin';
 }
 
 function csrf_token(): string

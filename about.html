@@ -3,34 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About — ResolveAI Helpdesk</title>
+  <title>Security &amp; SLA — ResolveAI Service Desk</title>
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/validate.js" defer></script>
   <style>
-    /* Internal CSS (Exp 02): Overrides/extends external table alignment */
-    .team-table th {
+    .sla-table th {
       text-align: left;
       background-color: #eef2ff;
       color: #312e81;
     }
-    .team-table tr:nth-child(even) {
-      background-color: #f8fafc;
+    body.dark .sla-table th {
+      background-color: #1e293b;
+      color: #c7d2fe;
     }
   </style>
+  <script src="js/validate.js" defer></script>
 </head>
 <body>
   <header>
     <nav aria-label="Main Navigation">
       <a href="index.html" class="brand">
-        <img src="assets/logo.png" alt="ResolveAI logo" width="40" height="40">
+        <img src="assets/logo.png" alt="ResolveAI logo" width="36" height="36">
         <span>ResolveAI</span>
+        <span class="brand-tag">Service Desk</span>
       </a>
       <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="help.html">Help Centre</a>
-        <a href="login.php">Login</a>
-        <a href="register.php">Register</a>
+        <a href="index.html">Product</a>
+        <a href="about.html">Security &amp; SLA</a>
+        <a href="help.html">Knowledge Base</a>
+        <a href="login.php">Sign In</a>
+        <a href="register.php" class="btn btn-primary btn-sm">Start Workspace</a>
         <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
       </div>
     </nav>
@@ -38,41 +39,41 @@
 
   <main class="container">
     <section class="section">
-      <h1>About ResolveAI</h1>
-      <p>ResolveAI is a three-tier web helpdesk built for CE 209 Web Programming. It pairs a PHP 8 and MySQL backend with a Python Flask AI microservice for automated ticket triage.</p>
+      <h1>Enterprise Architecture, Security &amp; SLAs</h1>
+      <p class="muted-text">ResolveAI separates public customer portals, server-enforced authorization, and isolated AI microservices so companies can deploy with confidence.</p>
     </section>
 
     <section class="section">
-      <h2>Project Team &amp; Module Ownership</h2>
+      <h2>Platform Security Controls</h2>
       <div class="table-wrap">
-        <table class="team-table">
+        <table class="sla-table">
           <thead>
             <tr>
-              <th>Member</th>
-              <th>Role</th>
-              <th>Modules &amp; Ownership</th>
+              <th>Security Layer</th>
+              <th>Implementation</th>
+              <th>Protection Scope</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Member 1 (Leader)</td>
-              <td>Backend &amp; Database Architect</td>
-              <td>MySQL schema, PHP sessions, Ticket CRUD &amp; security</td>
+              <td>Data Access &amp; SQL</td>
+              <td>PDO Prepared Statements (`EMULATE_PREPARES = false`)</td>
+              <td>Prevents SQL injection across all search and CRUD endpoints</td>
             </tr>
             <tr>
-              <td>Member 2</td>
-              <td>Frontend &amp; Responsive UI</td>
-              <td>HTML5 pages, CSS3 Flexbox/Grid, Media Queries, Audio/Video</td>
+              <td>Authentication &amp; Sessions</td>
+              <td>Bcrypt (`password_hash`) + `HttpOnly` SameSite cookies + ID regeneration</td>
+              <td>Protects customer and agent credentials from fixation and theft</td>
             </tr>
             <tr>
-              <td>Member 3</td>
-              <td>Client Logic &amp; RIA Exchange</td>
-              <td>JS validation, Cookies, Canvas chart, Geolocation, AJAX/JSON</td>
+              <td>Tenant &amp; Role Isolation</td>
+              <td>Server-side `user`, `agent`, `admin` checks + internal-only agent notes</td>
+              <td>Customers only access their own organization tickets; agents see internal notes</td>
             </tr>
             <tr>
-              <td>Member 4</td>
-              <td>AI Microservice &amp; Integration</td>
-              <td>Flask /chat &amp; /stats, DeepSeek API, XML Export, Git QA</td>
+              <td>AI Secret Isolation</td>
+              <td>Server-side PHP `cURL` proxy to Flask + `.env` API key storage</td>
+              <td>Keeps `DEEPSEEK_API_KEY` completely hidden from client browsers</td>
             </tr>
           </tbody>
         </table>
@@ -80,31 +81,41 @@
     </section>
 
     <section class="section">
-      <h2>Support Priority &amp; SLA Targets</h2>
+      <h2>Standard Enterprise SLA Targets</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Priority</th>
-              <th>Example Issues</th>
+              <th>Severity Tier</th>
+              <th>Operational Impact</th>
               <th>First Response Target</th>
+              <th>Resolution Target</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>High</td>
-              <td>Lab server down, whole-classroom Wi-Fi outage</td>
-              <td>Under 15 minutes</td>
+              <td><span class="badge badge-critical">Critical</span></td>
+              <td>Production outage, VPN/SSO down across organization</td>
+              <td>15 minutes</td>
+              <td>2 hours</td>
             </tr>
             <tr>
-              <td>Medium</td>
-              <td>Projector HDMI fault, portal login error</td>
-              <td>Under 2 hours</td>
+              <td><span class="badge badge-high">High</span></td>
+              <td>Core workflow degraded, multiple users blocked</td>
+              <td>30 minutes</td>
+              <td>4 hours</td>
             </tr>
             <tr>
-              <td>Low</td>
-              <td>Software install request, peripheral replacement</td>
-              <td>Same working day</td>
+              <td><span class="badge badge-medium">Medium</span></td>
+              <td>Single workstation or non-blocking feature issue</td>
+              <td>2 hours</td>
+              <td>1 business day</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-low">Low</span></td>
+              <td>Access requests, scheduled exports, minor configuration</td>
+              <td>4 hours</td>
+              <td>2 business days</td>
             </tr>
           </tbody>
         </table>
@@ -112,18 +123,18 @@
     </section>
 
     <section class="section">
-      <h2>Campus IT Helpdesk Desk Info</h2>
+      <h2>Global Support Operations Desk</h2>
       <iframe
-        title="Campus IT Support Desk Hours"
+        title="ResolveAI Operations Desk Coverage"
         width="100%"
         height="130"
-        srcdoc="<!DOCTYPE html><html lang='en'><body style='font-family:sans-serif;padding:10px;margin:0;'><strong>IT Support Room B-204</strong><br>Mon–Fri: 09:00 AM – 05:30 PM | Sat: 09:30 AM – 01:00 PM<br>Extension: 4410 | Emergency Network Desk: helpdesk@campus.edu</body></html>">
+        srcdoc="<!DOCTYPE html><html lang='en'><body style='font-family:sans-serif;padding:12px;margin:0;'><strong>ResolveAI Global NOC &amp; Customer Success</strong><br>24/7 P1 Critical Incident Desk | Standard Support: Mon–Fri 08:00–20:00 UTC<br>Enterprise Hotline: +1 (415) 555-0199 | Security &amp; Compliance: trust@resolveai.io</body></html>">
       </iframe>
     </section>
   </main>
 
   <footer>
-    <p>&copy; 2026 ResolveAI Helpdesk · CE 209 Web Programming</p>
+    <p>&copy; 2026 ResolveAI Inc. · Enterprise AI Service Desk Platform</p>
   </footer>
 </body>
 </html>

@@ -1,26 +1,28 @@
-# ResolveAI — AI-Powered IT Helpdesk & Support Ticketing System
+# ResolveAI — Enterprise AI Service Desk & Support Ticketing Platform
 
-**Course:** CE 209 Web Programming (Semester IV)  
-**Stack:** HTML5, CSS3, ES6 JavaScript, AJAX, JSON, XML, PHP 8, MySQL, Python Flask, DeepSeek API
+**ResolveAI** is a multi-organization IT & Product Support Ticketing System built with **PHP 8**, **MySQL**, **ES6 JavaScript**, **HTML5/CSS3**, and a **Python Flask + DeepSeek AI** microservice.
 
-## Quick Setup (XAMPP + Flask)
+## Core Commercial Capabilities
+- **Customer Portal & Agent Operations Console:** Role-based access (`user`, `agent`, `admin`) with organization isolation and session security (`HttpOnly`, `SameSite=Lax`, ID regeneration).
+- **DeepSeek AI Diagnostics & Agent Drafting:** Automated Level-1 troubleshooting, Category/Product Area/Severity triage, and one-click AI reply drafting for support engineers (with deterministic offline fallback).
+- **SLA Timers & Agent Routing:** Priority-based SLA due timestamps (`Critical` 2h, `High` 4h, `Medium` 24h, `Low` 48h), breach indicators, engineer assignment, and **Internal Agent Notes** hidden from customer views and customer exports.
+- **Real-Time Queue Filtering & Analytics:** Live AJAX search + Status/Priority/Category filters, live KPI strip, and dynamic HTML5 Canvas queue chart.
+- **Compliance & Reporting Exports:** Download full queue reports as **CSV** (`php/export_csv.php`, with formula-injection protection) or individual ticket audit logs as **XML** (`php/export_xml.php`).
 
-1. **Copy to XAMPP:** Place `ResolveAI/` inside `C:\xampp\htdocs\ResolveAI\` (or configure an Apache Alias).
-2. **Start Apache & MySQL** in XAMPP Control Panel.
-3. **Import Database:** Open `http://localhost/phpmyadmin`, import `resolveai.sql`.
-4. **Run Flask AI Microservice (Optional — PHP proxy has an offline fallback too):**
+## Quick Deployment (Apache/XAMPP + MySQL + Flask)
+1. Place `ResolveAI/` in your web root (e.g. `C:\xampp\htdocs\ResolveAI\`).
+2. Start **Apache** and **MySQL**, then import [resolveai.sql](resolveai.sql) into MySQL (`resolveai` database).
+3. Start the DeepSeek AI microservice (optional—PHP proxy also includes an offline triage fallback):
    ```powershell
    cd flask_ai
    py -m pip install -r requirements.txt
    copy .env.example .env   # Add your DEEPSEEK_API_KEY
    py app.py
    ```
-5. **Open App:** Visit `http://localhost/ResolveAI/index.html`.
+4. Open `http://localhost/ResolveAI/index.html`.
 
-## Seeded Demo Accounts
-- **Admin:** `admin@campus.edu` / `Admin@123`
-- **Student:** `aarav@campus.edu` / `Student@123`
-- **Student:** `priya@campus.edu` / `Student@123`
-
-## Personal Code Progression Journal
-See [CODE_JOURNAL.md](CODE_JOURNAL.md) for the complete Practical 1–12 code-by-code progression, Git diffs, 2 Programming Assignments, and viva Q&A.
+## Demo Workspace Accounts
+- **Admin:** `admin@resolveai.io` / `Admin@123`
+- **Support Agent:** `maya@resolveai.io` / `Support@123`
+- **Customer (Acme Cloud Inc.):** `alex@acme-cloud.com` / `Demo@123`
+- **Customer (FinTech Ops):** `priya@fintechops.io` / `Demo@123`

@@ -1,62 +1,67 @@
 [
   {
     "id": 1,
-    "ticket_code": "TKT-1001",
-    "title": "Lab 302 Wi-Fi dropping every 5 minutes",
-    "category": "Network",
-    "priority": "High",
+    "ticket_code": "INC-1001",
+    "product_area": "Cloud VPN",
+    "title": "Production VPN gateway dropping EU-West tunnels",
+    "category": "Network & VPN",
+    "priority": "Critical",
     "status": "Open",
-    "location": "Lab 302, Block B",
-    "created_at": "2026-12-10 09:15:00"
+    "location": "San Francisco HQ · Floor 4",
+    "company_name": "Acme Cloud Inc.",
+    "sla_due_at": "2026-12-15 10:00:00",
+    "created_at": "2026-12-15 07:15:00"
   },
   {
     "id": 2,
-    "ticket_code": "TKT-1002",
-    "title": "Classroom 104 projector HDMI no signal",
-    "category": "Hardware",
-    "priority": "Medium",
+    "ticket_code": "INC-1002",
+    "product_area": "SSO & Identity",
+    "title": "Okta SAML assertion failing for new engineering hires",
+    "category": "Access & SSO",
+    "priority": "High",
     "status": "In Progress",
-    "location": "Room 104, Main Building",
-    "created_at": "2026-12-10 10:05:00"
+    "location": "Remote · 37.77490, -122.41940",
+    "company_name": "Acme Cloud Inc.",
+    "sla_due_at": "2026-12-15 12:00:00",
+    "created_at": "2026-12-15 06:30:00"
   },
   {
     "id": 3,
-    "ticket_code": "TKT-1003",
-    "title": "Student portal password reset locked",
-    "category": "Account",
-    "priority": "Medium",
-    "status": "Resolved",
-    "location": "19.07600, 72.87770",
-    "created_at": "2026-12-09 14:20:00"
+    "ticket_code": "INC-1003",
+    "product_area": "Billing & API",
+    "title": "Invoice webhook returning 502 on Stripe renewal events",
+    "category": "Billing & Ops",
+    "priority": "High",
+    "status": "Waiting on Customer",
+    "location": "New York Office · Suite 12",
+    "company_name": "FinTech Ops",
+    "sla_due_at": "2026-12-15 14:00:00",
+    "created_at": "2026-12-14 18:20:00"
   },
   {
     "id": 4,
-    "ticket_code": "TKT-1004",
-    "title": "XAMPP Apache port 80 conflict on PC-12",
-    "category": "Software",
-    "priority": "Low",
+    "ticket_code": "INC-1004",
+    "product_area": "Workstation Fleet",
+    "title": "MacBook Pro M4 MDM profile stuck on FileVault escrow",
+    "category": "Hardware & Devices",
+    "priority": "Medium",
     "status": "Resolved",
-    "location": "CE Lab 2",
-    "created_at": "2026-12-09 11:40:00"
+    "location": "Austin Hub · Desk B14",
+    "company_name": "Acme Cloud Inc.",
+    "sla_due_at": "2026-12-14 16:00:00",
+    "created_at": "2026-12-14 10:40:00"
   },
   {
     "id": 5,
-    "ticket_code": "TKT-1005",
-    "title": "Whole 3rd floor LAN switch unresponsive",
-    "category": "Network",
-    "priority": "High",
-    "status": "Open",
-    "location": "Block B, Floor 3",
-    "created_at": "2026-12-11 08:50:00"
-  },
-  {
-    "id": 6,
-    "ticket_code": "TKT-1006",
-    "title": "Install Python 3.13 & VS Code in Lab 401",
-    "category": "Software",
+    "ticket_code": "INC-1005",
+    "product_area": "Core Platform",
+    "title": "Enable SOC-2 audit log retention export for Q4",
+    "category": "Software & SaaS",
     "priority": "Low",
-    "status": "In Progress",
-    "location": "Lab 401",
-    "created_at": "2026-12-11 12:10:00"
+    "status": "Resolved",
+    "location": "New York Office",
+    "company_name": "FinTech Ops",
+    "sla_due_at": "2026-12-14 20:00:00",
+    "created_at": "2026-12-14 09:10:00"
   }
 ]

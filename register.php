@@ -1,6 +1,6 @@
 <?php
 /**
- * ResolveAI — Server-Side Validation & User Registration (Exp 10, Program 2)
+ * ResolveAI — Workspace Account Registration
  */
 
 declare(strict_types=1);
@@ -16,14 +16,22 @@ if (!empty($_SESSION['user_id'])) {
 
 $errors = [];
 $old = [
-    'full_name'   => '',
-    'roll_emp_id' => '',
-    'department'  => '',
-    'email'       => '',
-    'phone'       => '',
+    'full_name'    => '',
+    'company_name' => '',
+    'job_title'    => '',
+    'department'   => '',
+    'email'        => '',
+    'phone'        => '',
 ];
 
-$allowedDepts = ['Computer Engineering', 'Information Technology', 'Electronics', 'Administration'];
+$allowedDepts = [
+    'Engineering',
+    'Product',
+    'Customer Operations',
+    'IT & Security',
+    'Finance',
+    'Sales & Support',
+];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
@@ -31,27 +39,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $old['full_name'] = trim((string) ($_POST['full_name'] ?? ''));
-    $old['roll_emp_id'] = trim((string) ($_POST['roll_emp_id'] ?? ''));
+    $old['company_name'] = trim((string) ($_POST['company_name'] ?? ''));
+    $old['job_title'] = trim((string) ($_POST['job_title'] ?? ''));
     $old['department'] = trim((string) ($_POST['department'] ?? ''));
     $old['email'] = strtolower(trim((string) ($_POST['email'] ?? '')));
-    $old['phone'] = trim((string) ($_POST['phone'] ?? ''));
+    $old['phone'] = preg_replace('/[\s()-]/', '', trim((string) ($_POST['phone'] ?? '')));
     $password = (string) ($_POST['password'] ?? '');
     $confirm = (string) ($_POST['confirm_password'] ?? '');
 
     if (mb_strlen($old['full_name']) < 3) {
         $errors[] = 'Full name must be at least 3 characters.';
     }
-    if (!preg_match('/^[A-Za-z0-9-]{3,24}$/', $old['roll_emp_id'])) {
-        $errors[] = 'Roll / Employee ID must be 3–24 letters, numbers, or hyphens.';
+    if (mb_strlen($old['company_name']) < 2) {
+        $errors[] = 'Company or organization name is required.';
+    }
+    if ($old['job_title'] === '') {
+        $old['job_title'] = 'Team Member';
     }
     if (!in_array($old['department'], $allowedDepts, true)) {
         $errors[] = 'Please select a valid department.';
     }
     if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Enter a valid institutional email address.';
+        $errors[] = 'Enter a valid work email address.';
     }
-    if (!preg_match('/^\d{10}$/', $old['phone'])) {
-        $errors[] = 'Phone number must be exactly 10 digits.';
+    if (!preg_match('/^\+?\d{10,15}$/', $old['phone'])) {
+        $errors[] = 'Phone number must be 10–15 digits.';
     }
     if (!preg_match('/^(?=.*[A-Za-z])(?=.*\d).{8,}$/', $password)) {
         $errors[] = 'Password must be 8+ characters with at least one letter and one number.';
@@ -64,21 +76,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $check = $pdo->prepare('SELECT id FROM users WHERE email = ?');
         $check->execute([$old['email']]);
         if ($check->fetch()) {
-            $errors[] = 'An account with this email already exists.';
+            $errors[] = 'An account with this work email already exists.';
         } else {
             $hash = password_hash($password, PASSWORD_DEFAULT);
             $insert = $pdo->prepare(
-                'INSERT INTO users (full_name, roll_emp_id, department, email, phone, password_hash, role)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO users (full_name, company_name, job_title, department, email, phone, password_hash, role)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
             );
             $insert->execute([
                 $old['full_name'],
-                $old['roll_emp_id'],
+                $old['company_name'],
+                $old['job_title'],
                 $old['department'],
                 $old['email'],
                 $old['phone'],
                 $hash,
-                'user', // Always force standard user role on public signup
+                'user',
             ]);
             header('Location: login.php?registered=1');
             exit;
@@ -91,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Register — ResolveAI</title>
+  <title>Start Workspace — ResolveAI Service Desk</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/validate.js" defer></script>
 </head>
@@ -99,15 +112,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <header>
     <nav aria-label="Main Navigation">
       <a href="index.html" class="brand">
-        <img src="assets/logo.png" alt="ResolveAI logo" width="40" height="40">
+        <img src="assets/logo.png" alt="ResolveAI logo" width="36" height="36">
         <span>ResolveAI</span>
+        <span class="brand-tag">Service Desk</span>
       </a>
       <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="about.html">About</a>
-        <a href="help.html">Help Centre</a>
-        <a href="login.php">Login</a>
-        <a href="register.php">Register</a>
+        <a href="index.html">Product</a>
+        <a href="about.html">Security &amp; SLA</a>
+        <a href="help.html">Knowledge Base</a>
+        <a href="login.php">Sign In</a>
+        <a href="register.php" class="btn btn-primary btn-sm">Start Workspace</a>
         <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
       </div>
     </nav>
@@ -115,8 +129,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <main class="container">
     <section class="auth-card">
-      <h1>Create Your ResolveAI Account</h1>
-      <p>Register with your campus Roll or Employee ID to submit and track tickets.</p>
+      <h1>Create Your Support Account</h1>
+      <p class="muted-text">Onboard your organization to submit incidents, run AI diagnostics, and track live SLAs.</p>
 
       <?php if ($errors): ?>
         <div id="registerErrors" class="alert alert-error">
@@ -134,11 +148,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <div class="form-group">
           <label for="fullName">Full Name</label>
-          <input type="text" id="fullName" name="full_name" value="<?= e($old['full_name']) ?>" placeholder="Aarav Sharma" required>
+          <input type="text" id="fullName" name="full_name" value="<?= e($old['full_name']) ?>" placeholder="Alex Mercer" required>
         </div>
-        <div class="form-group">
-          <label for="rollEmpId">Roll / Employee ID</label>
-          <input type="text" id="rollEmpId" name="roll_emp_id" value="<?= e($old['roll_emp_id']) ?>" placeholder="CE2026-042" required>
+        <div class="cards">
+          <div class="form-group">
+            <label for="companyName">Company / Organization</label>
+            <input type="text" id="companyName" name="company_name" value="<?= e($old['company_name']) ?>" placeholder="Acme Cloud Inc." required>
+          </div>
+          <div class="form-group">
+            <label for="jobTitle">Job Title</label>
+            <input type="text" id="jobTitle" name="job_title" value="<?= e($old['job_title']) ?>" placeholder="DevOps Lead">
+          </div>
         </div>
         <div class="form-group">
           <label for="department">Department</label>
@@ -150,12 +170,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </select>
         </div>
         <div class="form-group">
-          <label for="regEmail">Institutional Email</label>
-          <input type="email" id="regEmail" name="email" value="<?= e($old['email']) ?>" placeholder="aarav@campus.edu" required>
+          <label for="regEmail">Work Email</label>
+          <input type="email" id="regEmail" name="email" value="<?= e($old['email']) ?>" placeholder="alex@company.com" required>
         </div>
         <div class="form-group">
           <label for="phone">Phone Number</label>
-          <input type="tel" id="phone" name="phone" value="<?= e($old['phone']) ?>" placeholder="9876543210" required>
+          <input type="tel" id="phone" name="phone" value="<?= e($old['phone']) ?>" placeholder="4155550142" required>
         </div>
         <div class="form-group">
           <label for="regPassword">Password</label>
@@ -167,12 +187,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
         <button type="submit" class="btn btn-primary">Create Account</button>
       </form>
-      <p class="auth-switch">Already registered? <a href="login.php">Sign in here</a></p>
+      <p class="auth-switch">Already have an account? <a href="login.php">Sign in here</a></p>
     </section>
   </main>
 
   <footer>
-    <p>&copy; 2026 ResolveAI Helpdesk · CE 209 Web Programming</p>
+    <p>&copy; 2026 ResolveAI Inc. · Enterprise AI Service Desk Platform</p>
   </footer>
 </body>
 </html>

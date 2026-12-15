@@ -1,4 +1,4 @@
-"""ResolveAI — Exp 11 Program 2: Flask AI Triage (/chat) & Analytics (/stats) Service (DeepSeek API)."""
+"""ResolveAI — Commercial Flask AI Triage (/chat), Agent Drafting (/draft-reply) & Analytics (/stats)."""
 
 import json
 import os
@@ -17,54 +17,53 @@ app = Flask(__name__)
 DEEPSEEK_API_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/") + "/chat/completions"
 
 FALLBACK_TIPS = {
-    "Network": "1. Toggle Wi-Fi off for 10s and reconnect to Campus-5G. 2. Check Ethernet patch cable or proxy auto-detect. 3. If the whole lab is affected, submit this High-priority ticket.",
-    "Hardware": "1. Verify power & HDMI/DisplayPort cables are firmly seated. 2. Switch projector input source (HDMI 1 / HDMI 2). 3. Submit a ticket with your room number for technician inspection.",
-    "Account": "1. Check Caps Lock and institutional email spelling. 2. Wait 5 minutes if locked out after failed attempts. 3. Submit an Account ticket so IT Admin can reset access.",
-    "Software": "1. Restart the application and verify required ports (e.g., Apache port 80/443) are free. 2. Check campus lab software permissions. 3. Submit a ticket with the exact error text.",
-    "Other": "1. Restart the workstation safely and note any error code. 2. Check Help Centre guides. 3. Submit a ticket with your campus location attached.",
+    "Network & VPN": "1. Verify WireGuard/VPN gateway health and regional failover. 2. Check DNS & split-tunnel routes. 3. Submit with site/region details for NOC escalation.",
+    "Access & SSO": "1. Confirm SAML NameID/attribute mapping in Okta/IdP. 2. Verify system clock sync and user provisioning status. 3. Submit an Access & SSO ticket for identity team review.",
+    "Billing & Ops": "1. Inspect webhook delivery logs and HTTP timeout thresholds. 2. Confirm Stripe/payment webhook secret rotation. 3. Submit with invoice or event ID.",
+    "Hardware & Devices": "1. Check MDM enrollment profile and FileVault escrow status. 2. Verify power/display connections. 3. Attach office location for endpoint dispatch.",
+    "Software & SaaS": "1. Check application service status and recent deployment logs. 2. Capture exact HTTP status or stack trace. 3. Submit for engineering triage.",
+    "Other": "1. Document reproduction steps and affected users. 2. Check Knowledge Base runbooks. 3. Submit this ticket for SLA-tracked assignment.",
 }
 
 
-def triage_issue(message: str) -> tuple[str, str]:
-    """Rule-based Level-1 keyword auto-triage for Category and Priority."""
+def triage_issue(message: str) -> tuple[str, str, str]:
+    """Rule-based keyword auto-triage returning (category, priority, product_area)."""
     text = message.lower()
 
-    if any(k in text for k in ("wifi", "wi-fi", "lan", "network", "internet", "dns", "switch", "router")):
-        category = "Network"
-    elif any(k in text for k in ("projector", "hdmi", "printer", "mouse", "keyboard", "monitor", "cable", "pc")):
-        category = "Hardware"
-    elif any(k in text for k in ("password", "login", "account", "locked", "reset", "portal")):
-        category = "Account"
-    elif any(k in text for k in ("xampp", "apache", "mysql", "python", "vscode", "install", "software", "error")):
-        category = "Software"
+    if any(k in text for k in ("vpn", "wifi", "wi-fi", "lan", "network", "tunnel", "dns", "gateway")):
+        category, product_area = "Network & VPN", "Cloud VPN"
+    elif any(k in text for k in ("sso", "saml", "okta", "password", "login", "mfa", "locked", "access")):
+        category, product_area = "Access & SSO", "SSO & Identity"
+    elif any(k in text for k in ("invoice", "billing", "stripe", "webhook", "payment", "subscription")):
+        category, product_area = "Billing & Ops", "Billing & API"
+    elif any(k in text for k in ("macbook", "laptop", "mdm", "printer", "monitor", "hardware", "device")):
+        category, product_area = "Hardware & Devices", "Workstation Fleet"
+    elif any(k in text for k in ("software", "api", "app", "export", "audit", "crash", "502", "500")):
+        category, product_area = "Software & SaaS", "Core Platform"
     else:
-        category = "Other"
+        category, product_area = "Other", "Core Platform"
 
-    if any(k in text for k in ("server", "whole lab", "entire", "outage", "urgent", "floor", "down", "no internet")):
+    if any(k in text for k in ("production", "outage", "critical", "all users", "entire", "down", "p1")):
+        priority = "Critical"
+    elif any(k in text for k in ("urgent", "failing", "broken", "blocked", "timeout")):
         priority = "High"
-    elif any(k in text for k in ("install", "request", "slow", "minor")):
+    elif any(k in text for k in ("request", "enable", "scheduled", "minor")):
         priority = "Low"
     else:
         priority = "Medium"
 
-    return category, priority
+    return category, priority, product_area
 
 
-def call_deepseek(message: str) -> str:
-    """Call DeepSeek OpenAI-compatible /chat/completions endpoint using stdlib urllib."""
+def call_deepseek(system_prompt: str, user_prompt: str) -> str:
+    """Call DeepSeek OpenAI-compatible /chat/completions endpoint via stdlib urllib."""
     api_key = os.getenv("DEEPSEEK_API_KEY", "").strip()
     model_name = os.getenv("DEEPSEEK_MODEL", "deepseek-chat").strip() or "deepseek-chat"
     body = json.dumps({
         "model": model_name,
         "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "You are ResolveAI, a concise campus IT Level-1 helpdesk assistant. "
-                    "Reply in 3 short numbered troubleshooting steps (under 75 words)."
-                ),
-            },
-            {"role": "user", "content": message},
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
         ],
         "stream": False,
     }).encode("utf-8")
@@ -95,26 +94,61 @@ def chat():
     if not msg:
         return jsonify(error="Message is required"), 400
 
-    category, priority = triage_issue(msg)
+    category, priority, product_area = triage_issue(msg)
     source = "fallback"
     reply = FALLBACK_TIPS[category]
 
     if os.getenv("DEEPSEEK_API_KEY"):
         try:
-            ai_text = call_deepseek(msg)
+            ai_text = call_deepseek(
+                "You are ResolveAI, an enterprise IT & SaaS support diagnostic assistant. "
+                "Provide 3 concise, safe troubleshooting steps in under 75 words.",
+                msg,
+            )
             if ai_text:
                 reply = ai_text
                 source = "deepseek"
         except Exception:
-            # Keep deterministic fallback response so the helpdesk stays available
             source = "fallback"
 
     return jsonify(
         reply=reply,
         suggested_category=category,
         suggested_priority=priority,
+        suggested_product_area=product_area,
         source=source,
     )
+
+
+@app.post("/draft-reply")
+def draft_reply():
+    payload = request.get_json(silent=True) or {}
+    title = str(payload.get("title", "")).strip()
+    desc = str(payload.get("description", "")).strip()
+    category = str(payload.get("category", "")).strip()
+    if not title and not desc:
+        return jsonify(error="Ticket title or description is required"), 400
+
+    draft = (
+        f"Hi,\n\nThank you for flagging \"{title}\". Our {category or 'support'} team is actively investigating "
+        "this incident and validating root cause. Could you confirm if any additional users or regions are affected?\n\n"
+        "Best regards,\nResolveAI Support Engineering"
+    )
+    source = "fallback"
+
+    if os.getenv("DEEPSEEK_API_KEY"):
+        try:
+            ai_draft = call_deepseek(
+                "You are a senior B2B SaaS support engineer drafting a polite, clear, actionable customer reply (under 110 words).",
+                f"Ticket Title: {title}\nCategory: {category}\nDescription: {desc}",
+            )
+            if ai_draft:
+                draft = ai_draft
+                source = "deepseek"
+        except Exception:
+            source = "fallback"
+
+    return jsonify(draft=draft, source=source)
 
 
 @app.post("/stats")
@@ -132,9 +166,11 @@ def stats():
         by_status={
             "Open": status_counts.get("Open", 0),
             "In Progress": status_counts.get("In Progress", 0),
+            "Waiting on Customer": status_counts.get("Waiting on Customer", 0),
             "Resolved": status_counts.get("Resolved", 0),
         },
         by_priority={
+            "Critical": priority_counts.get("Critical", 0),
             "High": priority_counts.get("High", 0),
             "Medium": priority_counts.get("Medium", 0),
             "Low": priority_counts.get("Low", 0),

@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ticket>
-  <ticket_code>TKT-1001</ticket_code>
-  <title>Lab 302 Wi-Fi dropping every 5 minutes</title>
-  <category>Network</category>
-  <priority>High</priority>
+  <ticket_code>INC-1001</ticket_code>
+  <product_area>Cloud VPN</product_area>
+  <title>Production VPN gateway dropping EU-West tunnels</title>
+  <category>Network &amp; VPN</category>
+  <priority>Critical</priority>
   <status>Open</status>
-  <location>Lab 302, Block B</location>
-  <created_at>2026-12-10 09:15:00</created_at>
+  <location>San Francisco HQ · Floor 4</location>
+  <sla_due_at>2026-12-15 10:00:00</sla_due_at>
+  <created_at>2026-12-15 07:15:00</created_at>
   <replies>
-    <reply>
-      <sender>IT Admin</sender>
-      <message>Inspecting access point AP-B302 logs now.</message>
-      <created_at>2026-12-10 09:22:00</created_at>
+    <reply visibility="public">
+      <sender_name>Maya Lin</sender_name>
+      <sender_role>agent</sender_role>
+      <message>We have identified intermittent BGP flapping on our EU-West gateway and are failing over traffic now.</message>
+      <created_at>2026-12-15 07:22:00</created_at>
     </reply>
   </replies>
 </ticket>
