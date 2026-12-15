@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — ResolveAI</title>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main Navigation">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.png" alt="ResolveAI logo" width="40" height="40">
+        <span>ResolveAI</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="help.html">Help Centre</a>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="auth-card">
+      <h1>Create Your ResolveAI Account</h1>
+      <p>Register with your campus Roll or Employee ID to submit and track tickets.</p>
+      <form id="registerForm" action="register.html" method="post" novalidate>
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" name="full_name" placeholder="Aarav Sharma" required>
+        </div>
+        <div class="form-group">
+          <label for="rollEmpId">Roll / Employee ID</label>
+          <input type="text" id="rollEmpId" name="roll_emp_id" placeholder="CE2026-042" required>
+        </div>
+        <div class="form-group">
+          <label for="department">Department</label>
+          <select id="department" name="department" required>
+            <option value="">Select department</option>
+            <option value="Computer Engineering">Computer Engineering</option>
+            <option value="Information Technology">Information Technology</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Administration">Administration</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Institutional Email</label>
+          <input type="email" id="regEmail" name="email" placeholder="aarav@campus.edu" required>
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" placeholder="9876543210" required>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <input type="password" id="regPassword" name="password" placeholder="Min 8 chars, letter + number" required>
+        </div>
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" name="confirm_password" placeholder="Re-enter password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Account</button>
+      </form>
+      <p class="auth-switch">Already registered? <a href="login.html">Sign in here</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 ResolveAI Helpdesk · CE 209 Web Programming</p>
+  </footer>
+</body>
+</html>

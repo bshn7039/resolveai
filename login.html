@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — ResolveAI</title>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main Navigation">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.png" alt="ResolveAI logo" width="40" height="40">
+        <span>ResolveAI</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="help.html">Help Centre</a>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="auth-card">
+      <h1>Sign In to ResolveAI</h1>
+      <p>Access your support dashboard, AI assistant, and live ticket threads.</p>
+      <form id="loginForm" action="login.html" method="post" novalidate>
+        <div class="form-group">
+          <label for="loginEmail">Institutional Email</label>
+          <input type="email" id="loginEmail" name="email" placeholder="student@campus.edu" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" name="password" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Sign In</button>
+      </form>
+      <p class="auth-switch">New to ResolveAI? <a href="register.html">Create an account</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 ResolveAI Helpdesk · CE 209 Web Programming</p>
+  </footer>
+</body>
+</html>
