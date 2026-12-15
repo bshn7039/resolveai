@@ -1,0 +1,125 @@
+/* ResolveAI — Client-Side Validation & Theme Cookie (Exp 04) */
+(function () {
+  const THEME_COOKIE = 'resolveai_theme';
+
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+
+  function setThemeCookie(mode) {
+    document.cookie = `${THEME_COOKIE}=${encodeURIComponent(mode)}; max-age=2592000; path=/; SameSite=Lax`;
+  }
+
+  function applyTheme(mode) {
+    const isDark = mode === 'dark';
+    document.body.classList.toggle('dark', isDark);
+    const btn = document.querySelector('#themeToggle');
+    if (btn) {
+      btn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+      btn.setAttribute('aria-pressed', String(isDark));
+    }
+    window.dispatchEvent(new CustomEvent('resolveai:themechange', { detail: { mode } }));
+  }
+
+  function initThemeToggle() {
+    const saved = getCookie(THEME_COOKIE) || 'light';
+    applyTheme(saved);
+    const btn = document.querySelector('#themeToggle');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+        setThemeCookie(next);
+        applyTheme(next);
+      });
+    }
+  }
+
+  function showFormErrors(box, errors) {
+    if (!box) return;
+    if (!errors.length) {
+      box.hidden = true;
+      box.textContent = '';
+      return;
+    }
+    box.hidden = false;
+    const ul = document.createElement('ul');
+    errors.forEach((msg) => {
+      const li = document.createElement('li');
+      li.textContent = msg;
+      ul.appendChild(li);
+    });
+    box.replaceChildren(ul);
+  }
+
+  function validateEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  function initRegisterValidation() {
+    const form = document.querySelector('#registerForm');
+    if (!form) return;
+    const box = document.querySelector('#registerErrors');
+
+    form.addEventListener('submit', (e) => {
+      const errors = [];
+      const fullName = form.full_name.value.trim();
+      const rollId = form.roll_emp_id.value.trim();
+      const dept = form.department.value.trim();
+      const email = form.email.value.trim();
+      const phone = form.phone.value.trim();
+      const pass = form.password.value;
+      const confirm = form.confirm_password.value;
+
+      if (fullName.length < 3) errors.push('Full name must be at least 3 characters.');
+      if (!/^[A-Za-z0-9-]{3,24}$/.test(rollId)) errors.push('Roll / Employee ID must be 3–24 letters, numbers, or hyphens.');
+      if (!dept) errors.push('Please select your department.');
+      if (!validateEmail(email)) errors.push('Enter a valid institutional email address.');
+      if (!/^\d{10}$/.test(phone)) errors.push('Phone number must be exactly 10 digits.');
+      if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(pass)) {
+        errors.push('Password must be 8+ characters and include at least one letter and one number.');
+      }
+      if (pass !== confirm) errors.push('Password and Confirm Password do not match.');
+
+      showFormErrors(box, errors);
+      if (errors.length) e.preventDefault();
+    });
+  }
+
+  function initLoginValidation() {
+    const form = document.querySelector('#loginForm');
+    if (!form) return;
+    const box = document.querySelector('#loginErrors');
+
+    form.addEventListener('submit', (e) => {
+      const errors = [];
+      if (!validateEmail(form.email.value.trim())) errors.push('Enter a valid email address.');
+      if (form.password.value.length < 1) errors.push('Password is required.');
+      showFormErrors(box, errors);
+      if (errors.length) e.preventDefault();
+    });
+  }
+
+  function initTicketValidation() {
+    const form = document.querySelector('#ticketForm');
+    if (!form) return;
+    const box = document.querySelector('#ticketErrors');
+
+    form.addEventListener('submit', (e) => {
+      const errors = [];
+      const title = form.title.value.trim();
+      const desc = form.description.value.trim();
+      if (title.length < 5) errors.push('Ticket title must be at least 5 characters.');
+      if (desc.length < 15) errors.push('Please describe the issue in at least 15 characters.');
+      showFormErrors(box, errors);
+      if (errors.length) e.preventDefault();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initThemeToggle();
+    initRegisterValidation();
+    initLoginValidation();
+    initTicketValidation();
+  });
+})();

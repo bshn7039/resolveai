@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login — ResolveAI</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/validate.js" defer></script>
 </head>
 <body>
   <header>
@@ -19,6 +20,7 @@
         <a href="help.html">Help Centre</a>
         <a href="login.html">Login</a>
         <a href="register.html">Register</a>
+        <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
       </div>
     </nav>
   </header>
@@ -27,6 +29,7 @@
     <section class="auth-card">
       <h1>Sign In to ResolveAI</h1>
       <p>Access your support dashboard, AI assistant, and live ticket threads.</p>
+      <div id="loginErrors" class="alert alert-error" hidden></div>
       <form id="loginForm" action="login.html" method="post" novalidate>
         <div class="form-group">
           <label for="loginEmail">Institutional Email</label>
