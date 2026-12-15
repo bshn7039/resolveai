@@ -347,6 +347,18 @@ textarea:focus {
   color: var(--muted);
 }
 
+.muted-text {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.media-player {
+  width: 100%;
+  border-radius: 10px;
+  margin: 8px 0;
+  background-color: var(--surface-alt);
+}
+
 /* Tables */
 .table-wrap {
   background-color: var(--surface);
