@@ -184,8 +184,80 @@
     loadTickets();
   }
 
+  function initAiAssistant() {
+    const askBtn = document.querySelector('#aiAskBtn');
+    const promptEl = document.querySelector('#aiPrompt');
+    const box = document.querySelector('#aiResponseBox');
+    const replyEl = document.querySelector('#aiReplyText');
+    const catBadge = document.querySelector('#aiCatBadge');
+    const prioBadge = document.querySelector('#aiPrioBadge');
+    const sourceTag = document.querySelector('#aiSourceTag');
+    const applyBtn = document.querySelector('#aiApplyBtn');
+    if (!askBtn || !promptEl) return;
+
+    let lastSuggestion = null;
+
+    askBtn.addEventListener('click', async () => {
+      const message = promptEl.value.trim();
+      if (!message) {
+        promptEl.focus();
+        return;
+      }
+
+      askBtn.disabled = true;
+      askBtn.textContent = 'Analyzing...';
+
+      try {
+        const res = await fetch('php/ai_proxy.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ message }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'AI request failed');
+
+        lastSuggestion = {
+          category: data.suggested_category || 'Other',
+          priority: data.suggested_priority || 'Medium',
+          message,
+        };
+
+        if (box) box.hidden = false;
+        if (replyEl) replyEl.textContent = data.reply || 'No response received.';
+        if (catBadge) catBadge.textContent = `Category: ${lastSuggestion.category}`;
+        if (prioBadge) {
+          prioBadge.className = badgeClassForPriority(lastSuggestion.priority);
+          prioBadge.textContent = `Priority: ${lastSuggestion.priority}`;
+        }
+        if (sourceTag) sourceTag.textContent = `(${data.source || 'ai'})`;
+      } catch (err) {
+        if (box) box.hidden = false;
+        if (replyEl) replyEl.textContent = err.message || 'Unable to reach AI assistant.';
+      } finally {
+        askBtn.disabled = false;
+        askBtn.textContent = 'Ask AI Assistant';
+      }
+    });
+
+    applyBtn?.addEventListener('click', () => {
+      if (!lastSuggestion) return;
+      const catSelect = document.querySelector('#ticketCategory');
+      const prioSelect = document.querySelector('#ticketPriority');
+      const descEl = document.querySelector('#ticketDesc');
+      const titleEl = document.querySelector('#ticketTitle');
+
+      if (catSelect) catSelect.value = lastSuggestion.category;
+      if (prioSelect) prioSelect.value = lastSuggestion.priority;
+      if (descEl && !descEl.value.trim()) descEl.value = lastSuggestion.message;
+      if (titleEl && !titleEl.value.trim()) {
+        titleEl.value = lastSuggestion.message.slice(0, 72);
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initGeolocation();
     initTicketBoard();
+    initAiAssistant();
   });
 })();

@@ -180,6 +180,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h2>Live Status Analytics</h2>
         <p class="muted-text">Real-time distribution from MySQL (drawn on HTML5 Canvas).</p>
         <canvas id="statusChart" width="420" height="220" data-remote="true" aria-label="Ticket status analytics"></canvas>
+
+        <hr>
+        <h2>AI Level-1 Assistant <span class="badge badge-resolved"><span class="live-dot"></span> Triage</span></h2>
+        <p class="muted-text">Describe your issue to get instant Level-1 steps plus suggested Category &amp; Priority.</p>
+        <div class="form-group">
+          <label for="aiPrompt">Ask ResolveAI</label>
+          <textarea id="aiPrompt" rows="2" placeholder="e.g. Whole lab 302 Wi-Fi is down since morning..."></textarea>
+        </div>
+        <button type="button" id="aiAskBtn" class="btn btn-primary btn-sm">Ask AI Assistant</button>
+        <div id="aiResponseBox" class="ai-box" hidden>
+          <p id="aiReplyText"></p>
+          <p class="muted-text">
+            Suggested:
+            <span id="aiCatBadge" class="badge badge-low"></span>
+            <span id="aiPrioBadge" class="badge badge-medium"></span>
+            <span id="aiSourceTag" class="muted-text"></span>
+          </p>
+          <button type="button" id="aiApplyBtn" class="btn btn-outline btn-sm">Apply Suggestion to Ticket Form</button>
+        </div>
       </div>
     </section>
 

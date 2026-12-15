@@ -383,6 +383,24 @@ textarea:focus {
   font-size: 1.05rem;
 }
 
+.ai-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.ai-box p {
+  margin: 0 0 8px;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 20px 0;
+}
+
 /* Tables */
 .table-wrap {
   background-color: var(--surface);
