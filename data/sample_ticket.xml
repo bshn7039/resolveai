@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ticket>
+  <ticket_code>TKT-1001</ticket_code>
+  <title>Lab 302 Wi-Fi dropping every 5 minutes</title>
+  <category>Network</category>
+  <priority>High</priority>
+  <status>Open</status>
+  <location>Lab 302, Block B</location>
+  <created_at>2026-12-10 09:15:00</created_at>
+  <replies>
+    <reply>
+      <sender>IT Admin</sender>
+      <message>Inspecting access point AP-B302 logs now.</message>
+      <created_at>2026-12-10 09:22:00</created_at>
+    </reply>
+  </replies>
+</ticket>
