@@ -33,7 +33,7 @@ if (!is_array($input)) {
 
 $action = (string) ($input['action'] ?? 'chat');
 
-if ($action === 'draft_reply' && !is_staff()) {
+if ($action === 'draft_reply' && !is_manager_or_admin()) {
     http_response_code(403);
     echo json_encode(['error' => 'Only support agents or admins can generate reply drafts.']);
     exit;
