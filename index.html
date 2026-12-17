@@ -3,194 +3,198 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ResolveAI — Enterprise AI Service Desk &amp; Support Ticketing</title>
+  <title>ResolveAI — AI-Native Multi-Tenant Service Desk</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/validate.js" defer></script>
-  <script src="js/chart.js" defer></script>
-  <script src="js/app.js" defer></script>
+  <script src="js/hero-graph.js" defer></script>
 </head>
 <body>
   <header>
     <nav aria-label="Main Navigation">
       <a href="index.html" class="brand">
-        <img src="assets/logo.png" alt="ResolveAI logo" width="36" height="36">
+        <img src="assets/logo.png" alt="ResolveAI logo" width="34" height="34">
         <span>ResolveAI</span>
         <span class="brand-tag">Service Desk</span>
       </a>
       <div class="nav-links">
         <a href="index.html">Product</a>
-        <a href="portal.php?workspace=acme-cloud">Live Customer Portal</a>
+        <a href="portal.php?workspace=acme-cloud">Customer Portal</a>
         <a href="about.html">Security &amp; SLA</a>
-        <a href="help.html">Knowledge Base</a>
         <a href="login.php">Sign In</a>
-        <a href="register.php" class="btn btn-primary btn-sm">Start Business Workspace</a>
+        <a href="register.php" class="btn btn-primary btn-sm">Start Workspace</a>
         <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
       </div>
     </nav>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <div class="hero-eyebrow">
-        <span class="live-dot"></span>
-        AI-Native IT &amp; Product Support Platform
-      </div>
-      <h1>Resolve customer and IT tickets 3x faster with automated AI triage.</h1>
-      <p>Built for SaaS teams, MSPs, and enterprise IT desks. Deflect repetitive Level-1 tickets with DeepSeek-powered diagnostics, route incidents with SLA timers, and collaborate with internal agent notes.</p>
-      <p style="color: #b91c1c; font-weight: 600;">P1 / Critical incident response SLA: under 15 minutes with automated escalation.</p>
-      <div class="hero-actions">
-        <a href="register.php" class="btn btn-primary">Launch Your Business Workspace</a>
-        <a href="portal.php?workspace=acme-cloud" class="btn btn-outline">Try End-Customer Chatbot Portal</a>
-        <a href="login.php" class="btn btn-outline">Sign In (All 3 Roles)</a>
-      </div>
-    </section>
-
-    <section class="kpi-grid" aria-label="Platform Benchmarks">
-      <div class="kpi-card">
-        <div class="kpi-label">Level-1 Deflection</div>
-        <div class="kpi-value">48%</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Avg. First Response</div>
-        <div class="kpi-value">6 min</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">SLA Compliance</div>
-        <div class="kpi-value">99.4%</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Audit Exports</div>
-        <div class="kpi-value">CSV &amp; XML</div>
-      </div>
-    </section>
-
-    <section class="section">
-      <h2>Three Role-Isolated Views in One Platform</h2>
-      <div class="cards">
-        <article class="card">
-          <span class="badge badge-critical">View 1</span>
-          <h3>ResolveAI Platform Admin</h3>
-          <p>For ResolveAI operators &amp; developers. Monitor every business workspace, toggle tenants, inspect global SLAs, and view all cross-company tickets.</p>
-          <a href="login.php" class="btn btn-outline btn-sm">Admin Sign In</a>
-        </article>
-        <article class="card">
-          <span class="badge badge-high">View 2</span>
-          <h3>Business / Product Manager</h3>
-          <p>For companies using ResolveAI for their product. Manage only your customers' tickets, customize your portal branding, assign SLAs, and draft AI replies.</p>
-          <a href="register.php" class="btn btn-outline btn-sm">Create Business Console</a>
-        </article>
-        <article class="card">
-          <span class="badge badge-resolved">View 3</span>
-          <h3>End-Customer Support Portal</h3>
-          <p>What your customers actually see: a branded help center with a multi-turn DeepSeek AI chatbot, one-click ticket escalation, and live status tracking.</p>
-          <a href="portal.php?workspace=acme-cloud" class="btn btn-primary btn-sm">Open Customer Demo &rarr;</a>
-        </article>
-      </div>
-    </section>
-
-    <section class="section">
-      <h2>Built for Multi-Product Support Teams</h2>
-      <div class="cards">
-        <article class="card">
-          <h3>1. Instant AI Triage &amp; Deflection</h3>
-          <p>DeepSeek AI analyzes incoming issues, suggests safe troubleshooting steps, and auto-classifies Category, Priority, and Product Area.</p>
-        </article>
-        <article class="card">
-          <h3>2. SLA Timers &amp; Agent Routing</h3>
-          <p>Assign engineers, track live SLA deadlines across Critical to Low tiers, and collaborate privately using internal agent-only notes.</p>
-        </article>
-        <article class="card">
-          <h3>3. Customer Portal &amp; Audit Exports</h3>
-          <p>Customers filter tickets in real time (<span class="badge badge-open">Open</span> <span class="badge badge-progress">In Progress</span> <span class="badge badge-resolved">Resolved</span>) and download XML or CSV reports.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section">
-      <h2>Live Service Desk Preview</h2>
-      <div class="two-col">
-        <div class="card">
-          <h3>Real-Time Queue Analytics</h3>
-          <p class="muted-text">Interactive HTML5 Canvas chart synchronized with live queue filters.</p>
-          <canvas id="statusChart" width="460" height="220" data-remote="true" aria-label="Ticket status analytics chart"></canvas>
+  <main>
+    <div class="container">
+      <section class="hero-stage">
+      <div data-reveal data-delay="0">
+        <div class="hero-eyebrow">
+          <span class="live-dot"></span>
+          Multi-Tenant AI Support Infrastructure
         </div>
-        <div class="card">
-          <h3>Site &amp; Office Dispatch Tagging</h3>
-          <p class="muted-text">Attach verified office coordinates or site details for on-premise hardware dispatch.</p>
-          <div class="form-group">
-            <label for="locationInput">Office / Site Coordinates</label>
-            <input type="text" id="locationInput" placeholder="e.g. HQ Floor 4 or click Attach">
+        <h1 class="hero-title">
+          Every support ticket, <span class="accent-word">triaged &amp; routed</span> in real time.
+        </h1>
+        <p class="hero-sub">
+          ResolveAI powers branded AI chatbots for your customers, isolated operations queues for your business, and global SLA oversight for platform admins.
+        </p>
+        <div class="hero-actions">
+          <a href="register.php" class="btn btn-primary">Launch Business Workspace</a>
+          <a href="portal.php?workspace=acme-cloud" class="btn btn-outline">Try Live Customer Chatbot &rarr;</a>
+        </div>
+
+        <div class="cube-stage">
+          <div class="iso-cube-wrap" aria-hidden="true">
+            <div class="iso-cube">
+              <div class="cube-face cube-front"></div>
+              <div class="cube-face cube-back"></div>
+              <div class="cube-face cube-right"></div>
+              <div class="cube-face cube-left"></div>
+              <div class="cube-face cube-top"></div>
+              <div class="cube-face cube-bottom"></div>
+            </div>
           </div>
-          <button type="button" id="locateBtn" class="btn btn-outline btn-sm">Attach Current Location</button>
-          <p id="geoStatus" class="muted-text" aria-live="polite"></p>
+          <div>
+            <strong>Zero-Trust Tenant Routing</strong>
+            <div class="muted-text">48% Level-1 deflection · 15m P1 SLA · CSV &amp; XML audit ready</div>
+          </div>
         </div>
       </div>
-    </section>
 
-    <section class="section" id="ticketBoard" data-source="data/tickets.json" data-clickable="false">
-      <h2>Interactive Multi-Company Ticket Queue</h2>
+      <div class="graph-shell" data-reveal data-delay="120">
+        <div class="graph-topbar">
+          <span><span class="live-dot"></span> Live Ticket Propagation Graph</span>
+          <button type="button" id="simulatePacketBtn" class="btn btn-outline btn-sm">Simulate Ticket</button>
+        </div>
+        <canvas id="propagationCanvas" aria-label="Interactive ticket triage propagation graph"></canvas>
+        <div class="graph-footer">
+          <span id="graphTelemetry">Hover any node or click Simulate Ticket to trace AI routing.</span>
+          <span class="badge badge-low">DeepSeek Engine</span>
+        </div>
+      </div>
+      </section>
+    </div>
+
+    <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="marquee-item"><span class="badge badge-resolved">Deflected</span> Acme Cloud · MDM Reset · 0.4s</span>
+      <span class="marquee-item"><span class="badge badge-critical">Critical</span> Production VPN · 2h SLA Active</span>
+      <span class="marquee-item"><span class="badge badge-progress">Triaged</span> FinTech Ops · Webhook 502 · DeepSeek Drafted</span>
+      <span class="marquee-item"><span class="badge badge-low">Export</span> XML Audit Trail · Zero Internal Leaks</span>
+      <span class="marquee-item"><span class="badge badge-resolved">Deflected</span> Acme Cloud · MDM Reset · 0.4s</span>
+      <span class="marquee-item"><span class="badge badge-critical">Critical</span> Production VPN · 2h SLA Active</span>
+      <span class="marquee-item"><span class="badge badge-progress">Triaged</span> FinTech Ops · Webhook 502 · DeepSeek Drafted</span>
+      <span class="marquee-item"><span class="badge badge-low">Export</span> XML Audit Trail · Zero Internal Leaks</span>
+    </div>
+  </div>
+
+    <div class="container">
+      <section class="section" data-reveal data-delay="60">
+      <div class="section-header">
+        <div>
+          <h2>Three Isolated Views. One Cohesive Desk.</h2>
+          <p class="muted-text">Inspect how platform operators, product teams, and end-customers interact seamlessly.</p>
+        </div>
+      </div>
+
+      <div class="view-tabs" role="tablist" aria-label="ResolveAI Role Views">
+        <button type="button" class="view-tab-btn is-active" data-view-tab="admin" role="tab" aria-selected="true">01 · Platform Admin</button>
+        <button type="button" class="view-tab-btn" data-view-tab="business" role="tab" aria-selected="false">02 · Business Manager</button>
+        <button type="button" class="view-tab-btn" data-view-tab="customer" role="tab" aria-selected="false">03 · End-Customer Portal</button>
+      </div>
+
       <div class="card">
-        <div class="filter-bar">
-          <input type="search" id="ticketSearch" placeholder="Search by ticket ID, title, product, company or site..." aria-label="Search tickets">
-          <select id="statusFilter" aria-label="Filter by status">
-            <option value="">All Statuses</option>
-            <option value="Open">Open</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Waiting on Customer">Waiting on Customer</option>
-            <option value="Resolved">Resolved</option>
-          </select>
-          <select id="priorityFilter" aria-label="Filter by priority">
-            <option value="">All Priorities</option>
-            <option value="Critical">Critical</option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
-          </select>
+        <div class="view-panel is-active" data-view-panel="admin">
+          <div>
+            <span class="badge badge-critical">View 1 · Global Oversight</span>
+            <h3>ResolveAI Platform Command Center</h3>
+            <p class="muted-text">Built for ResolveAI operators and developers to oversee every company running on the platform.</p>
+            <ul>
+              <li>Monitor all tenant workspaces, active queues, and AI deflection totals</li>
+              <li>Provision new business portals or pause/activate workspaces instantly</li>
+              <li>Filter cross-company incidents and export global CSV audit logs</li>
+            </ul>
+            <a href="login.php" class="btn btn-primary btn-sm">Sign In as Platform Admin &rarr;</a>
+          </div>
+          <div class="ai-box">
+            <strong>Live Route:</strong> <code>admin.php</code><br><br>
+            <span class="badge badge-resolved">Acme Cloud · Active</span>
+            <span class="badge badge-resolved">FinTech Ops · Active</span>
+            <p class="muted-text" style="margin-top:12px;">Global visibility across every workspace with one-click jump into any business's customer portal.</p>
+          </div>
         </div>
-        <p id="ticketCount" class="muted-text"></p>
-        <div id="ticketList" class="ticket-list"></div>
+
+        <div class="view-panel" data-view-panel="business">
+          <div>
+            <span class="badge badge-high">View 2 · Tenant Operations</span>
+            <h3>Business &amp; Product Manager Console</h3>
+            <p class="muted-text">For any company using ResolveAI to support their own customers—strictly isolated to their workspace.</p>
+            <ul>
+              <li>Customize your branded customer portal name, accent color, and greeting</li>
+              <li>Assign engineers, track SLA deadlines, and write hidden internal notes</li>
+              <li>Generate customer-ready responses in one click via DeepSeek AI</li>
+            </ul>
+            <a href="register.php" class="btn btn-primary btn-sm">Create Your Business Console &rarr;</a>
+          </div>
+          <div class="ai-box">
+            <strong>Live Route:</strong> <code>dashboard.php</code><br><br>
+            <span class="badge badge-progress">Internal Notes Protected</span>
+            <span class="badge badge-low">AI Reply Drafts</span>
+            <p class="muted-text" style="margin-top:12px;">Zero cross-tenant leakage: managers only ever see tickets belonging to their company.</p>
+          </div>
+        </div>
+
+        <div class="view-panel" data-view-panel="customer">
+          <div>
+            <span class="badge badge-resolved">View 3 · Customer Experience</span>
+            <h3>Branded AI Chatbot &amp; Ticket Portal</h3>
+            <p class="muted-text">What your business's actual customers see: instant DeepSeek troubleshooting before escalating.</p>
+            <ul>
+              <li>Multi-turn AI support chatbot trained on your business's product name</li>
+              <li>One-click ticket escalation pre-fills subject, category, and severity</li>
+              <li>Customers track only their own tickets with public-only reply threads</li>
+            </ul>
+            <a href="portal.php?workspace=acme-cloud" class="btn btn-primary btn-sm">Open Live Customer Portal &rarr;</a>
+          </div>
+          <div class="ai-box">
+            <strong>Live Route:</strong> <code>portal.php?workspace=acme-cloud</code><br><br>
+            <span class="badge badge-resolved">AI Deflection Tracking</span>
+            <span class="badge badge-waiting">Personal Ticket History</span>
+            <p class="muted-text" style="margin-top:12px;">Switch between Acme Cloud and FinTech Ops portals live to compare customer branding.</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="section">
-      <h2>Commercial Licensing Plans</h2>
+    <section class="section" data-reveal data-delay="80">
+      <h2>Simple Commercial Licensing</h2>
       <div class="cards">
         <article class="card">
           <h3>Growth</h3>
           <p class="price-tag">$29 <span>/ agent / mo</span></p>
-          <p class="muted-text">For fast-moving SaaS startups &amp; product teams.</p>
-          <ul>
-            <li>Unlimited customer portal users</li>
-            <li>Live AJAX ticket search &amp; filtering</li>
-            <li>CSV &amp; XML compliance exports</li>
-          </ul>
+          <p class="muted-text">Branded customer portal, live AJAX queues, and CSV/XML exports.</p>
         </article>
         <article class="card pricing-featured">
+          <span class="badge badge-open" style="margin-bottom:8px;">Most Popular</span>
           <h3>Business AI</h3>
           <p class="price-tag">$69 <span>/ agent / mo</span></p>
-          <p class="muted-text">Full DeepSeek AI triage, drafting &amp; SLA routing.</p>
-          <ul>
-            <li>AI Level-1 deflection &amp; auto-triage</li>
-            <li>AI-drafted agent replies &amp; internal notes</li>
-            <li>Priority SLA tracking &amp; Canvas analytics</li>
-          </ul>
+          <p class="muted-text">Full DeepSeek customer chatbot, deflection tracking, and AI reply drafts.</p>
         </article>
         <article class="card">
           <h3>Enterprise</h3>
           <p class="price-tag">Custom <span>annual</span></p>
-          <p class="muted-text">For MSPs &amp; multi-region IT organizations.</p>
-          <ul>
-            <li>Dedicated on-premise / VPC deployment</li>
-            <li>Custom DeepSeek / private LLM endpoints</li>
-            <li>99.95% uptime SLA &amp; dedicated onboarding</li>
-          </ul>
+          <p class="muted-text">Multi-workspace admin oversight, custom LLMs, and 99.95% uptime SLA.</p>
         </article>
       </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <footer>
-    <p>&copy; 2026 ResolveAI Inc. · Enterprise AI Service Desk Platform</p>
+    <p>&copy; 2026 ResolveAI Inc. · Built with PHP 8, MySQL, ES6 Canvas &amp; DeepSeek Flask AI</p>
   </footer>
 </body>
 </html>
