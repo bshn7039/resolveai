@@ -28,10 +28,11 @@
       </a>
       <div class="nav-links">
         <a href="index.html">Product</a>
+        <a href="portal.php?workspace=acme-cloud">Live Customer Portal</a>
         <a href="about.html">Security &amp; SLA</a>
         <a href="help.html">Knowledge Base</a>
         <a href="login.php">Sign In</a>
-        <a href="register.php" class="btn btn-primary btn-sm">Start Workspace</a>
+        <a href="register.php" class="btn btn-primary btn-sm">Start Business Workspace</a>
         <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
       </div>
     </nav>
@@ -66,9 +67,9 @@
               <td>Protects customer and agent credentials from fixation and theft</td>
             </tr>
             <tr>
-              <td>Tenant &amp; Role Isolation</td>
-              <td>Server-side `user`, `agent`, `admin` checks + internal-only agent notes</td>
-              <td>Customers only access their own organization tickets; agents see internal notes</td>
+              <td>Multi-Tenant Role Isolation</td>
+              <td>Server-side `platform_admin`, `business_manager`, and `customer` scope enforcement</td>
+              <td>Customers see only their tickets; business managers see only their company; platform admin sees all</td>
             </tr>
             <tr>
               <td>AI Secret Isolation</td>

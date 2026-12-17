@@ -55,16 +55,20 @@ def triage_issue(message: str) -> tuple[str, str, str]:
     return category, priority, product_area
 
 
-def call_deepseek(system_prompt: str, user_prompt: str) -> str:
+def call_deepseek(system_prompt: str, user_prompt: str, history: list | None = None) -> str:
     """Call DeepSeek OpenAI-compatible /chat/completions endpoint via stdlib urllib."""
     api_key = os.getenv("DEEPSEEK_API_KEY", "").strip()
     model_name = os.getenv("DEEPSEEK_MODEL", "deepseek-chat").strip() or "deepseek-chat"
+    messages = [{"role": "system", "content": system_prompt}]
+    if history:
+        for item in history[-6:]:
+            if isinstance(item, dict) and item.get("role") in ("user", "assistant"):
+                messages.append({"role": item["role"], "content": str(item.get("content", ""))[:600]})
+    messages.append({"role": "user", "content": user_prompt})
+
     body = json.dumps({
         "model": model_name,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
+        "messages": messages,
         "stream": False,
     }).encode("utf-8")
 
@@ -116,6 +120,45 @@ def chat():
         suggested_category=category,
         suggested_priority=priority,
         suggested_product_area=product_area,
+        source=source,
+    )
+
+
+@app.post("/portal-chat")
+def portal_chat():
+    payload = request.get_json(silent=True) or {}
+    msg = str(payload.get("message", "")).strip()
+    business = str(payload.get("business", "Support")).strip()
+    product = str(payload.get("product_name", "the product")).strip()
+    history = payload.get("history") if isinstance(payload.get("history"), list) else []
+    if not msg:
+        return jsonify(error="Message is required"), 400
+
+    category, priority, _ = triage_issue(msg)
+    source = "fallback"
+    reply = (
+        f"For {product}: {FALLBACK_TIPS[category]} "
+        f"If unresolved, click 'Escalate to Support Ticket' to notify the {business} team."
+    )
+
+    if os.getenv("DEEPSEEK_API_KEY"):
+        try:
+            ai_text = call_deepseek(
+                f"You are the friendly customer support AI chatbot for {business}, supporting {product}. "
+                "Give clear, helpful troubleshooting steps in under 80 words. If it seems like an outage or bug, suggest escalating to a support ticket.",
+                msg,
+                history=history,
+            )
+            if ai_text:
+                reply = ai_text
+                source = "deepseek"
+        except Exception:
+            source = "fallback"
+
+    return jsonify(
+        reply=reply,
+        suggested_category=category,
+        suggested_priority=priority,
         source=source,
     )
 

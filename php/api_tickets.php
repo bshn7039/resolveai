@@ -1,6 +1,9 @@
 <?php
 /**
- * ResolveAI — Authenticated Multi-Filter JSON Ticket Queue & KPI API
+ * ResolveAI — Multi-Tenant Ticket Queue JSON API
+ * - platform_admin: sees ALL workspaces (filterable by workspace_id)
+ * - business_manager: sees ONLY $_SESSION['workspace_id']
+ * - customer: sees ONLY their own tickets in their workspace
  */
 
 declare(strict_types=1);
@@ -18,11 +21,13 @@ if (empty($_SESSION['user_id'])) {
 }
 
 $userId = (int) $_SESSION['user_id'];
-$staff = is_staff();
+$sessionWsId = (int) ($_SESSION['workspace_id'] ?? 0);
+
 $q = trim((string) ($_GET['q'] ?? ''));
 $status = trim((string) ($_GET['status'] ?? ''));
 $priority = trim((string) ($_GET['priority'] ?? ''));
 $category = trim((string) ($_GET['category'] ?? ''));
+$filterWsId = filter_input(INPUT_GET, 'workspace_id', FILTER_VALIDATE_INT);
 
 $allowedStatuses = ['Open', 'In Progress', 'Waiting on Customer', 'Resolved'];
 $allowedPriorities = ['Low', 'Medium', 'High', 'Critical'];
@@ -38,13 +43,23 @@ if ($category !== '' && !in_array($category, $allowedCategories, true)) {
     $category = '';
 }
 
-$where = [];
-$params = [];
+$scopeWhere = [];
+$scopeParams = [];
 
-if (!$staff) {
-    $where[] = 't.user_id = ?';
-    $params[] = $userId;
+if (is_business_manager()) {
+    $scopeWhere[] = 't.workspace_id = ?';
+    $scopeParams[] = $sessionWsId;
+} elseif (is_customer()) {
+    $scopeWhere[] = 't.workspace_id = ? AND t.customer_id = ?';
+    array_push($scopeParams, $sessionWsId, $userId);
+} elseif (is_platform_admin() && $filterWsId) {
+    $scopeWhere[] = 't.workspace_id = ?';
+    $scopeParams[] = $filterWsId;
 }
+
+$where = $scopeWhere;
+$params = $scopeParams;
+
 if ($status !== '') {
     $where[] = 't.status = ?';
     $params[] = $status;
@@ -59,16 +74,17 @@ if ($category !== '') {
 }
 if ($q !== '') {
     $like = '%' . $q . '%';
-    $where[] = '(t.ticket_code LIKE ? OR t.title LIKE ? OR t.product_area LIKE ? OR t.category LIKE ? OR u.company_name LIKE ? OR COALESCE(t.location, "") LIKE ?)';
-    array_push($params, $like, $like, $like, $like, $like, $like);
+    $where[] = '(t.ticket_code LIKE ? OR t.title LIKE ? OR t.product_area LIKE ? OR t.category LIKE ? OR w.name LIKE ? OR c.full_name LIKE ? OR COALESCE(t.location, "") LIKE ?)';
+    array_push($params, $like, $like, $like, $like, $like, $like, $like);
 }
 
 $sql = 'SELECT t.id, t.ticket_code, t.product_area, t.title, t.category, t.priority, t.location, t.status,
-               t.sla_due_at, t.created_at, u.full_name AS author_name, u.company_name,
+               t.sla_due_at, t.created_at, w.name AS workspace_name, c.full_name AS customer_name,
                a.full_name AS assignee_name,
                (t.status <> "Resolved" AND t.sla_due_at < NOW()) AS sla_breached
         FROM tickets t
-        JOIN users u ON u.id = t.user_id
+        JOIN workspaces w ON w.id = t.workspace_id
+        JOIN users c ON c.id = t.customer_id
         LEFT JOIN users a ON a.id = t.assigned_to';
 
 if ($where) {
@@ -80,17 +96,15 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $tickets = $stmt->fetchAll();
 
-// Compute KPI counts across user's or full organization scope
-$statsSql = 'SELECT status, COUNT(*) AS cnt FROM tickets';
-$statsParams = [];
-if (!$staff) {
-    $statsSql .= ' WHERE user_id = ?';
-    $statsParams[] = $userId;
+// Scope KPI stats accurately for the current role + selected workspace
+$statsSql = 'SELECT t.status, COUNT(*) AS cnt FROM tickets t';
+if ($scopeWhere) {
+    $statsSql .= ' WHERE ' . implode(' AND ', $scopeWhere);
 }
-$statsSql .= ' GROUP BY status';
+$statsSql .= ' GROUP BY t.status';
 
 $statsStmt = $pdo->prepare($statsSql);
-$statsStmt->execute($statsParams);
+$statsStmt->execute($scopeParams);
 $stats = [
     'Open'                => 0,
     'In Progress'         => 0,

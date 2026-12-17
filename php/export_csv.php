@@ -1,6 +1,6 @@
 <?php
 /**
- * ResolveAI — Commercial CSV Report Export
+ * ResolveAI — Role-Scoped CSV Queue Export
  */
 
 declare(strict_types=1);
@@ -8,34 +8,24 @@ declare(strict_types=1);
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/db.php';
 
-require_auth();
+require_role(['platform_admin', 'business_manager']);
 
-$userId = (int) $_SESSION['user_id'];
-$staff = is_staff();
-$status = trim((string) ($_GET['status'] ?? ''));
-$priority = trim((string) ($_GET['priority'] ?? ''));
-
+$workspaceId = (int) ($_SESSION['workspace_id'] ?? 0);
 $where = [];
 $params = [];
 
-if (!$staff) {
-    $where[] = 't.user_id = ?';
-    $params[] = $userId;
-}
-if (in_array($status, ['Open', 'In Progress', 'Waiting on Customer', 'Resolved'], true)) {
-    $where[] = 't.status = ?';
-    $params[] = $status;
-}
-if (in_array($priority, ['Low', 'Medium', 'High', 'Critical'], true)) {
-    $where[] = 't.priority = ?';
-    $params[] = $priority;
+if (is_business_manager()) {
+    $where[] = 't.workspace_id = ?';
+    $params[] = $workspaceId;
 }
 
-$sql = 'SELECT t.ticket_code, u.company_name, u.full_name AS requester, t.product_area, t.category,
-               t.priority, t.status, COALESCE(a.full_name, "Unassigned") AS assignee,
+$sql = 'SELECT t.ticket_code, w.name AS business_name, c.full_name AS customer_name, c.email AS customer_email,
+               t.product_area, t.category, t.priority, t.status,
+               COALESCE(a.full_name, "Unassigned") AS assignee,
                COALESCE(t.location, "") AS location, t.sla_due_at, t.created_at, t.title
         FROM tickets t
-        JOIN users u ON u.id = t.user_id
+        JOIN workspaces w ON w.id = t.workspace_id
+        JOIN users c ON c.id = t.customer_id
         LEFT JOIN users a ON a.id = t.assigned_to';
 if ($where) {
     $sql .= ' WHERE ' . implode(' AND ', $where);
@@ -54,10 +44,10 @@ function csv_safe(string $val): string
 }
 
 header('Content-Type: text/csv; charset=UTF-8');
-header('Content-Disposition: attachment; filename="resolveai-tickets-' . date('Ymd-His') . '.csv"');
+header('Content-Disposition: attachment; filename="resolveai-queue-' . date('Ymd-His') . '.csv"');
 
 $out = fopen('php://output', 'w');
-fputcsv($out, ['Ticket Code', 'Organization', 'Requester', 'Product Area', 'Category', 'Priority', 'Status', 'Assignee', 'Location', 'SLA Due', 'Created At', 'Title']);
+fputcsv($out, ['Ticket Code', 'Business', 'Customer', 'Customer Email', 'Product Area', 'Category', 'Priority', 'Status', 'Assignee', 'Location', 'SLA Due', 'Created At', 'Title']);
 while ($row = $stmt->fetch()) {
     fputcsv($out, array_map(fn($v) => csv_safe((string) $v), array_values($row)));
 }

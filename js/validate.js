@@ -65,6 +65,7 @@
       const errors = [];
       const fullName = form.full_name.value.trim();
       const company = form.company_name.value.trim();
+      const product = form.product_name ? form.product_name.value.trim() : 'ok';
       const dept = form.department.value.trim();
       const email = form.email.value.trim();
       const phone = form.phone.value.replace(/[\s()-]/g, '').trim();
@@ -72,7 +73,8 @@
       const confirm = form.confirm_password.value;
 
       if (fullName.length < 3) errors.push('Full name must be at least 3 characters.');
-      if (company.length < 2) errors.push('Company or organization name is required.');
+      if (company.length < 2) errors.push('Business / company name is required.');
+      if (product.length < 2) errors.push('Product name is required.');
       if (!dept) errors.push('Please select your department.');
       if (!validateEmail(email)) errors.push('Enter a valid work email address.');
       if (!/^\+?\d{10,15}$/.test(phone)) errors.push('Phone number must be 10–15 digits.');

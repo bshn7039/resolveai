@@ -1,6 +1,7 @@
 <?php
 /**
- * ResolveAI — Commercial Customer Portal & Agent Operations Dashboard
+ * ResolveAI — View 2: Business / Product Manager Console
+ * Scoped strictly to the manager's own workspace_id.
  */
 
 declare(strict_types=1);
@@ -8,104 +9,151 @@ declare(strict_types=1);
 require_once __DIR__ . '/php/csrf.php';
 require_once __DIR__ . '/php/db.php';
 
-require_auth();
+require_role(['business_manager']);
 
 $userId = (int) $_SESSION['user_id'];
-$fullName = (string) ($_SESSION['full_name'] ?? 'User');
-$companyName = (string) ($_SESSION['company_name'] ?? 'Workspace');
-$role = (string) ($_SESSION['role'] ?? 'user');
-$staff = is_staff();
+$workspaceId = (int) ($_SESSION['workspace_id'] ?? 0);
+$fullName = (string) ($_SESSION['full_name'] ?? 'Manager');
+
+$wsStmt = $pdo->prepare('SELECT * FROM workspaces WHERE id = ?');
+$wsStmt->execute([$workspaceId]);
+$workspace = $wsStmt->fetch();
+
+if (!$workspace) {
+    http_response_code(403);
+    exit('No business workspace is linked to this manager account.');
+}
+
+$_SESSION['workspace_slug'] = (string) $workspace['slug'];
 
 $allowedCategories = ['Network & VPN', 'Hardware & Devices', 'Software & SaaS', 'Access & SSO', 'Billing & Ops', 'Other'];
 $allowedPriorities = ['Low', 'Medium', 'High', 'Critical'];
-$allowedProducts = ['Core Platform', 'Cloud VPN', 'SSO & Identity', 'Billing & API', 'Workstation Fleet', 'Other'];
-
-$slaHoursMap = [
-    'Critical' => 2,
-    'High'     => 4,
-    'Medium'   => 24,
-    'Low'      => 48,
-];
+$slaHoursMap = ['Critical' => 2, 'High' => 4, 'Medium' => 24, 'Low' => 48];
 
 $errors = [];
-$flashSuccess = isset($_GET['created']) ? 'Incident ticket created and SLA timer started.' : '';
+$flashSuccess = isset($_GET['created']) ? 'Ticket created and routed to your business queue.' : '';
 if (isset($_GET['deleted'])) {
-    $flashSuccess = 'Ticket removed from queue.';
+    $flashSuccess = 'Ticket removed from your queue.';
+}
+if (isset($_GET['saved_portal'])) {
+    $flashSuccess = 'Customer portal settings updated.';
 }
 
 $old = [
     'title'        => '',
-    'product_area' => 'Core Platform',
+    'product_area' => (string) $workspace['product_name'],
     'category'     => 'Software & SaaS',
     'priority'     => 'Medium',
+    'customer_id'  => '',
     'location'     => '',
     'description'  => '',
 ];
 
+$custStmt = $pdo->prepare("SELECT id, full_name, email FROM users WHERE workspace_id = ? AND role = 'customer' ORDER BY full_name ASC");
+$custStmt->execute([$workspaceId]);
+$customers = $custStmt->fetchAll();
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
-        $errors[] = 'Security token expired. Please try submitting again.';
-    }
+        $errors[] = 'Security token expired. Please submit again.';
+    } else {
+        $action = (string) ($_POST['action'] ?? 'create_ticket');
 
-    $old['title'] = trim((string) ($_POST['title'] ?? ''));
-    $old['product_area'] = trim((string) ($_POST['product_area'] ?? 'Core Platform'));
-    $old['category'] = trim((string) ($_POST['category'] ?? 'Other'));
-    $old['priority'] = trim((string) ($_POST['priority'] ?? 'Medium'));
-    $old['location'] = trim((string) ($_POST['location'] ?? ''));
-    $old['description'] = trim((string) ($_POST['description'] ?? ''));
+        if ($action === 'update_portal') {
+            $productName = trim((string) ($_POST['product_name'] ?? ''));
+            $brandColor = trim((string) ($_POST['brand_color'] ?? '#4f46e5'));
+            $welcome = trim((string) ($_POST['welcome_message'] ?? ''));
 
-    if (mb_strlen($old['title']) < 5 || mb_strlen($old['title']) > 150) {
-        $errors[] = 'Title must be between 5 and 150 characters.';
-    }
-    if (!in_array($old['product_area'], $allowedProducts, true)) {
-        $errors[] = 'Invalid product area.';
-    }
-    if (!in_array($old['category'], $allowedCategories, true)) {
-        $errors[] = 'Invalid ticket category.';
-    }
-    if (!in_array($old['priority'], $allowedPriorities, true)) {
-        $errors[] = 'Invalid ticket priority.';
-    }
-    if (mb_strlen($old['description']) < 15) {
-        $errors[] = 'Description must be at least 15 characters.';
-    }
-    if (mb_strlen($old['location']) > 100) {
-        $errors[] = 'Location must be under 100 characters.';
-    }
+            if (mb_strlen($productName) < 2) {
+                $errors[] = 'Product name must be at least 2 characters.';
+            }
+            if (!preg_match('/^#[0-9a-fA-F]{6}$/', $brandColor)) {
+                $brandColor = '#4f46e5';
+            }
+            if (mb_strlen($welcome) < 5) {
+                $errors[] = 'Welcome greeting must be at least 5 characters.';
+            }
 
-    if (!$errors) {
-        $nextIdRow = $pdo->query('SELECT COALESCE(MAX(id), 0) + 1001 AS next_num FROM tickets')->fetch();
-        $code = 'INC-' . (int) ($nextIdRow['next_num'] ?? random_int(1001, 9999));
-        $slaHours = $slaHoursMap[$old['priority']] ?? 24;
-        $slaDueAt = (new DateTimeImmutable())->modify("+{$slaHours} hours")->format('Y-m-d H:i:s');
+            if (!$errors) {
+                $upd = $pdo->prepare('UPDATE workspaces SET product_name = ?, brand_color = ?, welcome_message = ? WHERE id = ?');
+                $upd->execute([$productName, $brandColor, $welcome, $workspaceId]);
+                header('Location: dashboard.php?saved_portal=1');
+                exit;
+            }
+        } else {
+            $old['title'] = trim((string) ($_POST['title'] ?? ''));
+            $old['product_area'] = trim((string) ($_POST['product_area'] ?? (string) $workspace['product_name']));
+            $old['category'] = trim((string) ($_POST['category'] ?? 'Other'));
+            $old['priority'] = trim((string) ($_POST['priority'] ?? 'Medium'));
+            $old['customer_id'] = trim((string) ($_POST['customer_id'] ?? ''));
+            $old['location'] = trim((string) ($_POST['location'] ?? ''));
+            $old['description'] = trim((string) ($_POST['description'] ?? ''));
 
-        $stmt = $pdo->prepare(
-            'INSERT INTO tickets (ticket_code, user_id, product_area, title, category, priority, description, location, status, sla_due_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-        );
-        $stmt->execute([
-            $code,
-            $userId,
-            $old['product_area'],
-            $old['title'],
-            $old['category'],
-            $old['priority'],
-            $old['description'],
-            $old['location'] !== '' ? $old['location'] : null,
-            'Open',
-            $slaDueAt,
-        ]);
-        header('Location: dashboard.php?created=1');
-        exit;
+            if (mb_strlen($old['title']) < 5 || mb_strlen($old['title']) > 150) {
+                $errors[] = 'Title must be between 5 and 150 characters.';
+            }
+            if ($old['product_area'] === '') {
+                $old['product_area'] = (string) $workspace['product_name'];
+            }
+            if (!in_array($old['category'], $allowedCategories, true)) {
+                $errors[] = 'Invalid category.';
+            }
+            if (!in_array($old['priority'], $allowedPriorities, true)) {
+                $errors[] = 'Invalid priority.';
+            }
+            if (mb_strlen($old['description']) < 15) {
+                $errors[] = 'Description must be at least 15 characters.';
+            }
+
+            // Ensure selected customer belongs to THIS workspace (default to manager if no customer selected)
+            $ticketCustomerId = $userId;
+            if ($old['customer_id'] !== '' && ctype_digit($old['customer_id'])) {
+                $chkCust = $pdo->prepare("SELECT id FROM users WHERE id = ? AND workspace_id = ? AND role = 'customer'");
+                $chkCust->execute([(int) $old['customer_id'], $workspaceId]);
+                if ($chkCust->fetch()) {
+                    $ticketCustomerId = (int) $old['customer_id'];
+                }
+            }
+
+            if (!$errors) {
+                $nextIdRow = $pdo->query('SELECT COALESCE(MAX(id), 0) + 1001 AS next_num FROM tickets')->fetch();
+                $code = 'INC-' . (int) ($nextIdRow['next_num'] ?? random_int(1001, 9999));
+                $slaHours = $slaHoursMap[$old['priority']] ?? 24;
+                $slaDueAt = (new DateTimeImmutable())->modify("+{$slaHours} hours")->format('Y-m-d H:i:s');
+
+                $stmt = $pdo->prepare(
+                    'INSERT INTO tickets (workspace_id, ticket_code, customer_id, assigned_to, product_area, title, category, priority, description, location, status, sla_due_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                );
+                $stmt->execute([
+                    $workspaceId,
+                    $code,
+                    $ticketCustomerId,
+                    $userId,
+                    $old['product_area'],
+                    $old['title'],
+                    $old['category'],
+                    $old['priority'],
+                    $old['description'],
+                    $old['location'] !== '' ? $old['location'] : null,
+                    'Open',
+                    $slaDueAt,
+                ]);
+                header('Location: dashboard.php?created=1');
+                exit;
+            }
+        }
     }
 }
+
+$portalUrl = 'portal.php?workspace=' . urlencode((string) $workspace['slug']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Workspace — ResolveAI Service Desk</title>
+  <title><?= e($workspace['name']) ?> Manager Console — ResolveAI</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/validate.js" defer></script>
   <script src="js/chart.js" defer></script>
@@ -117,12 +165,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <a href="dashboard.php" class="brand">
         <img src="assets/logo.png" alt="ResolveAI logo" width="36" height="36">
         <span>ResolveAI</span>
-        <span class="brand-tag"><?= $staff ? 'Agent Console' : 'Customer Portal' ?></span>
+        <span class="brand-tag">Business Console</span>
       </a>
       <div class="nav-links">
-        <a href="dashboard.php">Queue</a>
+        <a href="dashboard.php">My Business Queue</a>
+        <a href="<?= e($portalUrl) ?>">Live Customer Portal</a>
         <a href="help.html">Knowledge Base</a>
-        <a href="about.html">Security &amp; SLA</a>
         <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
         <a href="logout.php" class="btn btn-outline btn-sm">Sign Out (<?= e($fullName) ?>)</a>
       </div>
@@ -133,22 +181,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <section class="section">
       <div class="section-header">
         <div>
-          <h1><?= $staff ? 'Global Service Desk Queue' : e($companyName) . ' Support Portal' ?></h1>
+          <h1><?= e($workspace['name']) ?> — Support Operations</h1>
           <p class="muted-text">
-            Signed in as <strong><?= e($fullName) ?></strong> (<?= e($companyName) ?>)
-            <span class="badge <?= $role === 'admin' ? 'badge-critical' : ($role === 'agent' ? 'badge-high' : 'badge-low') ?>"><?= e(strtoupper($role)) ?></span>
+            View 2 of 3 (Business Manager) · Product: <strong><?= e($workspace['product_name']) ?></strong> ·
+            Plan: <span class="badge badge-low"><?= e($workspace['plan']) ?></span> ·
+            Isolated to your customers &amp; tickets only.
           </p>
         </div>
-        <a href="php/export_csv.php" class="btn btn-outline btn-sm">Export Queue CSV</a>
+        <div class="badge-group">
+          <a href="<?= e($portalUrl) ?>" class="btn btn-primary btn-sm">Preview Customer View &rarr;</a>
+          <a href="php/export_csv.php" class="btn btn-outline btn-sm">Export Business CSV</a>
+        </div>
       </div>
+
       <?php if ($flashSuccess !== ''): ?>
         <div class="alert alert-success"><?= e($flashSuccess) ?></div>
       <?php endif; ?>
+      <?php if ($errors): ?>
+        <div class="alert alert-error">
+          <ul>
+            <?php foreach ($errors as $err): ?>
+              <li><?= e($err) ?></li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+      <?php endif; ?>
     </section>
 
-    <section class="kpi-grid" aria-label="Live Queue KPIs">
+    <section class="kpi-grid" aria-label="Business Queue KPIs">
       <div class="kpi-card">
-        <div class="kpi-label">Total Tickets</div>
+        <div class="kpi-label">Business Tickets</div>
         <div class="kpi-value" id="kpiTotal">—</div>
       </div>
       <div class="kpi-card">
@@ -156,45 +218,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="kpi-value" id="kpiOpen">—</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">In Progress</div>
+        <div class="kpi-label">In Progress / Waiting</div>
         <div class="kpi-value" id="kpiProgress">—</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Resolved</div>
-        <div class="kpi-value" id="kpiResolved">—</div>
+        <div class="kpi-label">AI Chatbot Deflections</div>
+        <div class="kpi-value"><?= (int) $workspace['deflections_count'] ?></div>
       </div>
     </section>
 
     <section class="section two-col">
       <div class="card">
-        <h2>New Support Incident</h2>
-        <?php if ($errors): ?>
-          <div id="ticketErrors" class="alert alert-error">
-            <ul>
-              <?php foreach ($errors as $err): ?>
-                <li><?= e($err) ?></li>
-              <?php endforeach; ?>
-            </ul>
-          </div>
-        <?php else: ?>
-          <div id="ticketErrors" class="alert alert-error" hidden></div>
-        <?php endif; ?>
-
+        <h2>Log Customer Ticket</h2>
+        <div id="ticketErrors" class="alert alert-error" hidden></div>
         <form id="ticketForm" action="dashboard.php" method="post" novalidate>
           <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+          <input type="hidden" name="action" value="create_ticket">
           <div class="form-group">
             <label for="ticketTitle">Incident Title</label>
-            <input type="text" id="ticketTitle" name="title" value="<?= e($old['title']) ?>" placeholder="e.g. Production SSO SAML login failing for EU team" required>
+            <input type="text" id="ticketTitle" name="title" value="<?= e($old['title']) ?>" placeholder="e.g. Customer SSO login returning 403" required>
           </div>
           <div class="cards">
             <div class="form-group">
-              <label for="productArea">Product / Service Area</label>
-              <select id="productArea" name="product_area">
-                <?php foreach ($allowedProducts as $prod): ?>
-                  <option value="<?= e($prod) ?>" <?= $old['product_area'] === $prod ? 'selected' : '' ?>><?= e($prod) ?></option>
+              <label for="customerSelect">Customer</label>
+              <select id="customerSelect" name="customer_id">
+                <option value="">Internal / Walk-up</option>
+                <?php foreach ($customers as $cust): ?>
+                  <option value="<?= (int) $cust['id'] ?>" <?= $old['customer_id'] === (string) $cust['id'] ? 'selected' : '' ?>>
+                    <?= e($cust['full_name']) ?> (<?= e($cust['email']) ?>)
+                  </option>
                 <?php endforeach; ?>
               </select>
             </div>
+            <div class="form-group">
+              <label for="productArea">Product Area</label>
+              <input type="text" id="productArea" name="product_area" value="<?= e($old['product_area']) ?>" placeholder="Product module">
+            </div>
+          </div>
+          <div class="cards">
             <div class="form-group">
               <label for="ticketCategory">Category</label>
               <select id="ticketCategory" name="category">
@@ -204,7 +265,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               </select>
             </div>
             <div class="form-group">
-              <label for="ticketPriority">Severity / Priority</label>
+              <label for="ticketPriority">Severity</label>
               <select id="ticketPriority" name="priority">
                 <?php foreach ($allowedPriorities as $prio): ?>
                   <option value="<?= e($prio) ?>" <?= $old['priority'] === $prio ? 'selected' : '' ?>><?= e($prio) ?></option>
@@ -213,53 +274,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
           </div>
           <div class="form-group">
-            <label for="locationInput">Office / Site Location (Optional)</label>
+            <label for="locationInput">Site / Region (Optional)</label>
             <div class="filter-bar">
-              <input type="text" id="locationInput" name="location" value="<?= e($old['location']) ?>" placeholder="HQ Floor 4 or click Attach">
-              <button type="button" id="locateBtn" class="btn btn-outline btn-sm">Attach Current Location</button>
+              <input type="text" id="locationInput" name="location" value="<?= e($old['location']) ?>" placeholder="Office or click Attach">
+              <button type="button" id="locateBtn" class="btn btn-outline btn-sm">Attach Location</button>
             </div>
             <p id="geoStatus" class="muted-text" aria-live="polite"></p>
           </div>
           <div class="form-group">
             <label for="ticketDesc">Detailed Description</label>
-            <textarea id="ticketDesc" name="description" rows="3" placeholder="Include steps to reproduce, error codes, and impact scope..." required><?= e($old['description']) ?></textarea>
+            <textarea id="ticketDesc" name="description" rows="3" placeholder="Customer symptoms, error codes, impact..." required><?= e($old['description']) ?></textarea>
           </div>
-          <button type="submit" class="btn btn-primary">Submit Incident</button>
+          <button type="submit" class="btn btn-primary">Create Ticket</button>
         </form>
       </div>
 
       <div class="card">
-        <h2>Queue Health Analytics</h2>
-        <p class="muted-text">Live status distribution across active tickets.</p>
-        <canvas id="statusChart" width="420" height="220" data-remote="true" aria-label="Ticket status analytics"></canvas>
+        <h2>Customer Portal Branding &amp; Share Link</h2>
+        <p class="muted-text">Share this link with your customers so they can use your AI chatbot &amp; ticket portal:</p>
+        <p><code><?= e($portalUrl) ?></code></p>
+        <form action="dashboard.php" method="post">
+          <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+          <input type="hidden" name="action" value="update_portal">
+          <div class="cards">
+            <div class="form-group">
+              <label for="wsProdName">Product Name</label>
+              <input type="text" id="wsProdName" name="product_name" value="<?= e($workspace['product_name']) ?>" required>
+            </div>
+            <div class="form-group">
+              <label for="wsBrandColor">Portal Accent Color</label>
+              <input type="text" id="wsBrandColor" name="brand_color" value="<?= e($workspace['brand_color']) ?>" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="wsWelcome">Customer Chatbot Greeting</label>
+            <input type="text" id="wsWelcome" name="welcome_message" value="<?= e($workspace['welcome_message']) ?>" required>
+          </div>
+          <button type="submit" class="btn btn-outline btn-sm">Save Portal Branding</button>
+        </form>
 
         <hr>
-        <h2>DeepSeek AI Triage Assistant <span class="badge badge-resolved"><span class="live-dot"></span> Online</span></h2>
-        <p class="muted-text">Run instant Level-1 diagnostics and auto-fill Category, Product Area, and Severity.</p>
-        <div class="form-group">
-          <label for="aiPrompt">Describe Issue</label>
-          <textarea id="aiPrompt" rows="2" placeholder="e.g. Production VPN tunnels are dropping for all remote engineers..."></textarea>
-        </div>
-        <button type="button" id="aiAskBtn" class="btn btn-primary btn-sm">Analyze with DeepSeek AI</button>
-        <div id="aiResponseBox" class="ai-box" hidden>
-          <p id="aiReplyText"></p>
-          <p class="muted-text">
-            Suggested:
-            <span id="aiProdBadge" class="badge badge-low"></span>
-            <span id="aiCatBadge" class="badge badge-low"></span>
-            <span id="aiPrioBadge" class="badge badge-medium"></span>
-            <span id="aiSourceTag" class="muted-text"></span>
-          </p>
-          <button type="button" id="aiApplyBtn" class="btn btn-outline btn-sm">Apply Triage to Incident Form</button>
-        </div>
+        <h2>Queue Analytics</h2>
+        <canvas id="statusChart" width="420" height="200" data-remote="true" aria-label="Business ticket status chart"></canvas>
       </div>
     </section>
 
     <section class="section" id="ticketBoard" data-source="php/api_tickets.php" data-clickable="true">
-      <h2><?= $staff ? 'All Active &amp; Historical Tickets' : 'Your Organization Tickets' ?></h2>
+      <h2><?= e($workspace['name']) ?> Customer Tickets</h2>
       <div class="card">
         <div class="filter-bar">
-          <input type="search" id="ticketSearch" placeholder="Search ticket ID, title, product, company or site..." aria-label="Search tickets">
+          <input type="search" id="ticketSearch" placeholder="Search ticket ID, customer, title or product..." aria-label="Search tickets">
           <select id="statusFilter" aria-label="Filter by status">
             <option value="">All Statuses</option>
             <option value="Open">Open</option>
@@ -288,7 +352,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </main>
 
   <footer>
-    <p>&copy; 2026 ResolveAI Inc. · Enterprise AI Service Desk Platform</p>
+    <p>&copy; 2026 ResolveAI Inc. · Business Manager Console</p>
   </footer>
 </body>
 </html>

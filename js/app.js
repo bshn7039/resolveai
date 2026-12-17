@@ -67,7 +67,8 @@
 
       const leftMeta = document.createElement('span');
       leftMeta.className = 'muted-text';
-      leftMeta.textContent = `${t.ticket_code} · ${t.product_area || 'Core Platform'}${t.company_name ? ` · ${t.company_name}` : ''}`;
+      const bizLabel = t.workspace_name || t.company_name || '';
+      leftMeta.textContent = `${t.ticket_code} · ${t.product_area || 'Core Product'}${bizLabel ? ` · ${bizLabel}` : ''}`;
 
       const badgeGroup = document.createElement('div');
       badgeGroup.className = 'badge-group';
@@ -105,6 +106,7 @@
       const meta = document.createElement('p');
       meta.className = 'muted-text';
       const parts = [t.category];
+      if (t.customer_name) parts.push(`Customer: ${t.customer_name}`);
       if (t.assignee_name) parts.push(`Owner: ${t.assignee_name}`);
       if (t.location) parts.push(`Site: ${t.location}`);
       if (t.sla_due_at) parts.push(`SLA: ${t.sla_due_at}`);
@@ -144,6 +146,7 @@
 
     const listEl = document.querySelector('#ticketList');
     const searchEl = document.querySelector('#ticketSearch');
+    const workspaceEl = document.querySelector('#workspaceFilter');
     const statusEl = document.querySelector('#statusFilter');
     const priorityEl = document.querySelector('#priorityFilter');
     const categoryEl = document.querySelector('#categoryFilter');
@@ -156,6 +159,7 @@
 
     async function loadTickets() {
       const q = (searchEl?.value || '').trim();
+      const workspaceId = workspaceEl?.value || '';
       const status = statusEl?.value || '';
       const priority = priorityEl?.value || '';
       const category = categoryEl?.value || '';
@@ -165,6 +169,7 @@
         if (isApi) {
           const params = new URLSearchParams();
           if (q) params.set('q', q);
+          if (workspaceId) params.set('workspace_id', workspaceId);
           if (status) params.set('status', status);
           if (priority) params.set('priority', priority);
           if (category) params.set('category', category);
@@ -215,6 +220,7 @@
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(loadTickets, 200);
     });
+    workspaceEl?.addEventListener('change', loadTickets);
     statusEl?.addEventListener('change', loadTickets);
     priorityEl?.addEventListener('change', loadTickets);
     categoryEl?.addEventListener('change', loadTickets);

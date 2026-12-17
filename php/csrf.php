@@ -1,6 +1,6 @@
 <?php
 /**
- * ResolveAI — Session, CSRF, Role Authorization & Escaping Helpers
+ * ResolveAI — Multi-Tenant Session, CSRF & 3-Role Authorization Helpers
  */
 
 declare(strict_types=1);
@@ -23,14 +23,41 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-function is_staff(): bool
+function current_role(): string
 {
-    return in_array((string) ($_SESSION['role'] ?? ''), ['agent', 'admin'], true);
+    return (string) ($_SESSION['role'] ?? '');
 }
 
-function is_admin(): bool
+function is_platform_admin(): bool
 {
-    return (string) ($_SESSION['role'] ?? '') === 'admin';
+    return current_role() === 'platform_admin';
+}
+
+function is_business_manager(): bool
+{
+    return current_role() === 'business_manager';
+}
+
+function is_customer(): bool
+{
+    return current_role() === 'customer';
+}
+
+function is_manager_or_admin(): bool
+{
+    return is_platform_admin() || is_business_manager();
+}
+
+function home_for_role(): string
+{
+    if (is_platform_admin()) {
+        return 'admin.php';
+    }
+    if (is_business_manager()) {
+        return 'dashboard.php';
+    }
+    $slug = (string) ($_SESSION['workspace_slug'] ?? 'acme-cloud');
+    return 'portal.php?workspace=' . rawurlencode($slug);
 }
 
 function csrf_token(): string
@@ -56,5 +83,14 @@ function require_auth(): void
     if (empty($_SESSION['user_id'])) {
         header('Location: login.php');
         exit;
+    }
+}
+
+function require_role(array $allowedRoles): void
+{
+    require_auth();
+    if (!in_array(current_role(), $allowedRoles, true)) {
+        http_response_code(403);
+        exit('Access denied for your account role.');
     }
 }

@@ -1,18 +1,22 @@
-# ResolveAI — Enterprise AI Service Desk & Support Ticketing Platform
+# ResolveAI — Multi-Tenant B2B2C AI Service Desk
 
-**ResolveAI** is a multi-organization IT & Product Support Ticketing System built with **PHP 8**, **MySQL**, **ES6 JavaScript**, **HTML5/CSS3**, and a **Python Flask + DeepSeek AI** microservice.
+**ResolveAI** is a three-tier commercial support platform built with **PHP 8**, **MySQL**, **ES6 JavaScript**, **HTML5/CSS3**, and a **Python Flask + DeepSeek AI** microservice.
 
-## Core Commercial Capabilities
-- **Customer Portal & Agent Operations Console:** Role-based access (`user`, `agent`, `admin`) with organization isolation and session security (`HttpOnly`, `SameSite=Lax`, ID regeneration).
-- **DeepSeek AI Diagnostics & Agent Drafting:** Automated Level-1 troubleshooting, Category/Product Area/Severity triage, and one-click AI reply drafting for support engineers (with deterministic offline fallback).
-- **SLA Timers & Agent Routing:** Priority-based SLA due timestamps (`Critical` 2h, `High` 4h, `Medium` 24h, `Low` 48h), breach indicators, engineer assignment, and **Internal Agent Notes** hidden from customer views and customer exports.
-- **Real-Time Queue Filtering & Analytics:** Live AJAX search + Status/Priority/Category filters, live KPI strip, and dynamic HTML5 Canvas queue chart.
-- **Compliance & Reporting Exports:** Download full queue reports as **CSV** (`php/export_csv.php`, with formula-injection protection) or individual ticket audit logs as **XML** (`php/export_xml.php`).
+## Three Distinct Role-Isolated Views
+1. **View 1 — ResolveAI Platform Admin (`admin.php`, `role = platform_admin`):**
+   - Full visibility across **every business workspace** and **every ticket** on the platform.
+   - Provision new business workspaces, pause/activate tenants, filter the global queue by business, and export global CSVs.
+2. **View 2 — Business / Product Manager (`dashboard.php`, `role = business_manager`):**
+   - Isolated strictly to **that business's own `workspace_id`** (never sees other businesses).
+   - Customize their Customer Portal branding (`product_name`, `brand_color`, greeting), manage customer tickets, add **Internal Notes** hidden from customers, generate **DeepSeek AI reply drafts**, and export CSV/XML.
+3. **View 3 — End-Customer Support Portal (`portal.php?workspace=<slug>`, `role = customer`):**
+   - Branded self-service portal for a business's end-customers.
+   - Multi-turn **DeepSeek AI Support Chatbot** with one-click **"This solved my issue"** deflection tracking and **"Escalate to Support Ticket"** pre-fill, plus personal ticket history in `ticket_view.php` (never exposes internal notes).
 
 ## Quick Deployment (Apache/XAMPP + MySQL + Flask)
-1. Place `ResolveAI/` in your web root (e.g. `C:\xampp\htdocs\ResolveAI\`).
+1. Place `ResolveAI/` inside your web root (e.g., `C:\xampp\htdocs\ResolveAI\`).
 2. Start **Apache** and **MySQL**, then import [resolveai.sql](resolveai.sql) into MySQL (`resolveai` database).
-3. Start the DeepSeek AI microservice (optional—PHP proxy also includes an offline triage fallback):
+3. Start the DeepSeek Flask microservice (optional—PHP proxies include deterministic fallbacks):
    ```powershell
    cd flask_ai
    py -m pip install -r requirements.txt
@@ -21,8 +25,9 @@
    ```
 4. Open `http://localhost/ResolveAI/index.html`.
 
-## Demo Workspace Accounts
-- **Admin:** `admin@resolveai.io` / `Admin@123`
-- **Support Agent:** `maya@resolveai.io` / `Support@123`
-- **Customer (Acme Cloud Inc.):** `alex@acme-cloud.com` / `Demo@123`
-- **Customer (FinTech Ops):** `priya@fintechops.io` / `Demo@123`
+## Demo Credentials (All 3 Views)
+- **View 1 (Platform Admin):** `admin@resolveai.io` / `Admin@123`
+- **View 2 (Acme Cloud Manager):** `alex@acme-cloud.com` / `Manager@123`
+- **View 2 (FinTech Ops Manager):** `priya@fintechops.io` / `Manager@123`
+- **View 3 (Acme Cloud Customer):** `dana@client-acme.com` / `Customer@123` (or open `portal.php?workspace=acme-cloud`)
+- **View 3 (FinTech Ops Customer):** `sam@client-fintech.io` / `Customer@123` (or open `portal.php?workspace=fintech-ops`)
