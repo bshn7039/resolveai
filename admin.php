@@ -115,9 +115,9 @@ $totalDeflections = array_sum(array_map(fn($w) => (int) $w['deflections_count'],
         <span class="brand-tag">Platform Admin</span>
       </a>
       <div class="nav-links">
-        <a href="admin.php">All Businesses</a>
-        <a href="portal.php?workspace=acme-cloud">Sample Customer Portal</a>
-        <a href="index.html">Public Site</a>
+        <a href="admin.php">Workspaces</a>
+        <a href="portal.php?workspace=acme-cloud">Sample Help Page</a>
+        <a href="index.html">Home</a>
         <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
         <a href="logout.php" class="btn btn-outline btn-sm">Sign Out (<?= e($fullName) ?>)</a>
       </div>
@@ -128,11 +128,8 @@ $totalDeflections = array_sum(array_map(fn($w) => (int) $w['deflections_count'],
     <section class="section">
       <div class="section-header">
         <div>
-          <h1>ResolveAI Platform Command Center</h1>
-          <p class="muted-text">
-            View 1 of 3 · Signed in as <strong><?= e($fullName) ?></strong>
-            <span class="badge badge-critical">PLATFORM ADMIN</span> — Full visibility across all tenant businesses &amp; customer tickets.
-          </p>
+          <h1>ResolveAI Admin</h1>
+          <p class="muted-text">All companies, support widgets, and customer tickets across the platform.</p>
         </div>
         <a href="php/export_csv.php" class="btn btn-outline btn-sm">Export Global CSV</a>
       </div>

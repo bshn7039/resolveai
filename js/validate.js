@@ -66,18 +66,18 @@
       const fullName = form.full_name.value.trim();
       const company = form.company_name.value.trim();
       const product = form.product_name ? form.product_name.value.trim() : 'ok';
-      const dept = form.department.value.trim();
+      const dept = form.department ? form.department.value.trim() : 'ok';
       const email = form.email.value.trim();
-      const phone = form.phone.value.replace(/[\s()-]/g, '').trim();
+      const phone = form.phone ? form.phone.value.replace(/[\s()-]/g, '').trim() : '';
       const pass = form.password.value;
       const confirm = form.confirm_password.value;
 
-      if (fullName.length < 3) errors.push('Full name must be at least 3 characters.');
-      if (company.length < 2) errors.push('Business / company name is required.');
+      if (fullName.length < 2) errors.push('Please enter your name.');
+      if (company.length < 2) errors.push('Company name is required.');
       if (product.length < 2) errors.push('Product name is required.');
       if (!dept) errors.push('Please select your department.');
       if (!validateEmail(email)) errors.push('Enter a valid work email address.');
-      if (!/^\+?\d{10,15}$/.test(phone)) errors.push('Phone number must be 10–15 digits.');
+      if (form.phone && !/^\+?\d{10,15}$/.test(phone)) errors.push('Phone number must be 10–15 digits.');
       if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(pass)) {
         errors.push('Password must be 8+ characters and include at least one letter and one number.');
       }

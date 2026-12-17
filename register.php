@@ -1,6 +1,6 @@
 <?php
 /**
- * ResolveAI — Business Workspace Onboarding (Creates View 2 Business + View 3 Customer Portal)
+ * ResolveAI — Company Signup (Creates Business Workspace + Manager Account)
  */
 
 declare(strict_types=1);
@@ -9,7 +9,7 @@ require_once __DIR__ . '/php/csrf.php';
 require_once __DIR__ . '/php/db.php';
 
 start_secure_session();
-if (!empty($_SESSION['user_id'])) {
+if (!empty($_SESSION['user_id']) && is_manager_or_admin()) {
     header('Location: ' . home_for_role());
     exit;
 }
@@ -19,69 +19,45 @@ $old = [
     'full_name'    => '',
     'company_name' => '',
     'product_name' => '',
-    'job_title'    => '',
-    'department'   => '',
     'email'        => '',
-    'phone'        => '',
-];
-
-$allowedDepts = [
-    'Customer Operations',
-    'Engineering',
-    'Product',
-    'IT & Security',
-    'Finance',
-    'Sales & Support',
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
-        $errors[] = 'Security token expired. Please submit the form again.';
+        $errors[] = 'Security token expired. Please try again.';
     }
 
     $old['full_name'] = trim((string) ($_POST['full_name'] ?? ''));
     $old['company_name'] = trim((string) ($_POST['company_name'] ?? ''));
     $old['product_name'] = trim((string) ($_POST['product_name'] ?? ''));
-    $old['job_title'] = trim((string) ($_POST['job_title'] ?? ''));
-    $old['department'] = trim((string) ($_POST['department'] ?? ''));
     $old['email'] = strtolower(trim((string) ($_POST['email'] ?? '')));
-    $old['phone'] = preg_replace('/[\s()-]/', '', trim((string) ($_POST['phone'] ?? '')));
     $password = (string) ($_POST['password'] ?? '');
     $confirm = (string) ($_POST['confirm_password'] ?? '');
 
-    if (mb_strlen($old['full_name']) < 3) {
-        $errors[] = 'Full name must be at least 3 characters.';
+    if (mb_strlen($old['full_name']) < 2) {
+        $errors[] = 'Please enter your full name.';
     }
     if (mb_strlen($old['company_name']) < 2) {
-        $errors[] = 'Business / company name is required.';
+        $errors[] = 'Please enter your company name.';
     }
     if (mb_strlen($old['product_name']) < 2) {
-        $errors[] = 'Product name is required.';
-    }
-    if ($old['job_title'] === '') {
-        $old['job_title'] = 'Support Manager';
-    }
-    if (!in_array($old['department'], $allowedDepts, true)) {
-        $errors[] = 'Please select a valid department.';
+        $old['product_name'] = $old['company_name'];
     }
     if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Enter a valid work email address.';
-    }
-    if (!preg_match('/^\+?\d{10,15}$/', $old['phone'])) {
-        $errors[] = 'Phone number must be 10–15 digits.';
+        $errors[] = 'Enter a valid work email.';
     }
     if (!preg_match('/^(?=.*[A-Za-z])(?=.*\d).{8,}$/', $password)) {
         $errors[] = 'Password must be 8+ characters with at least one letter and one number.';
     }
     if ($password !== $confirm) {
-        $errors[] = 'Password and Confirm Password do not match.';
+        $errors[] = 'Passwords do not match.';
     }
 
     if (!$errors) {
         $check = $pdo->prepare('SELECT id FROM users WHERE email = ?');
         $check->execute([$old['email']]);
         if ($check->fetch()) {
-            $errors[] = 'An account with this work email already exists.';
+            $errors[] = 'An account with this email already exists.';
         } else {
             $baseSlug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($old['company_name'])), '-') ?: 'workspace';
             $slug = $baseSlug;
@@ -108,8 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $slug,
                     $old['product_name'],
                     'Business AI',
-                    '#4f46e5',
-                    "Welcome to {$old['product_name']} Support! Ask our AI assistant or submit a ticket.",
+                    '#e11d48',
+                    "Hi! Ask {$old['product_name']} AI anything or open a support ticket.",
                 ]);
                 $workspaceId = (int) $pdo->lastInsertId();
 
@@ -120,10 +96,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $userIns->execute([
                     $workspaceId,
                     $old['full_name'],
-                    $old['job_title'],
-                    $old['department'],
+                    'Support Manager',
+                    'Customer Operations',
                     $old['email'],
-                    $old['phone'],
+                    '',
                     $hash,
                     'business_manager',
                 ]);
@@ -143,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Start Business Workspace — ResolveAI</title>
+  <title>Get Started — ResolveAI</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/validate.js" defer></script>
 </head>
@@ -151,16 +127,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <header>
     <nav aria-label="Main Navigation">
       <a href="index.html" class="brand">
-        <img src="assets/logo.png" alt="ResolveAI logo" width="36" height="36">
+        <img src="assets/logo.png" alt="ResolveAI" width="32" height="32">
         <span>ResolveAI</span>
-        <span class="brand-tag">Service Desk</span>
       </a>
       <div class="nav-links">
-        <a href="index.html">Product</a>
-        <a href="portal.php?workspace=acme-cloud">Live Customer Portal</a>
-        <a href="about.html">Security &amp; SLA</a>
+        <a href="portal.php?workspace=acme-cloud">Help Center</a>
         <a href="login.php">Sign In</a>
-        <a href="register.php" class="btn btn-primary btn-sm">Start Business Workspace</a>
+        <a href="register.php" class="btn btn-primary btn-sm">Get Started</a>
         <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
       </div>
     </nav>
@@ -168,8 +141,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <main class="container">
     <section class="auth-card">
-      <h1>Launch ResolveAI for Your Product</h1>
-      <p class="muted-text">Creates your isolated Business Manager Console and a shareable AI Customer Support Portal.</p>
+      <h1>Create your support workspace</h1>
+      <p class="muted-text">Set up your AI chatbot, help page, and embeddable website widget in 30 seconds.</p>
 
       <?php if ($errors): ?>
         <div id="registerErrors" class="alert alert-error">
@@ -186,41 +159,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <form id="registerForm" action="register.php" method="post" novalidate>
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <div class="form-group">
-          <label for="fullName">Your Full Name</label>
-          <input type="text" id="fullName" name="full_name" value="<?= e($old['full_name']) ?>" placeholder="Jordan Taylor" required>
+          <label for="fullName">Your Name</label>
+          <input type="text" id="fullName" name="full_name" value="<?= e($old['full_name']) ?>" placeholder="Alex Mercer" required>
         </div>
         <div class="cards">
           <div class="form-group">
-            <label for="companyName">Business Name</label>
-            <input type="text" id="companyName" name="company_name" value="<?= e($old['company_name']) ?>" placeholder="Pulse Commerce" required>
+            <label for="companyName">Company Name</label>
+            <input type="text" id="companyName" name="company_name" value="<?= e($old['company_name']) ?>" placeholder="Acme Cloud" required>
           </div>
           <div class="form-group">
-            <label for="productName">Product Supported</label>
-            <input type="text" id="productName" name="product_name" value="<?= e($old['product_name']) ?>" placeholder="PulseCart API" required>
-          </div>
-        </div>
-        <div class="cards">
-          <div class="form-group">
-            <label for="jobTitle">Job Title</label>
-            <input type="text" id="jobTitle" name="job_title" value="<?= e($old['job_title']) ?>" placeholder="Head of Support">
-          </div>
-          <div class="form-group">
-            <label for="department">Department</label>
-            <select id="department" name="department" required>
-              <option value="">Select department</option>
-              <?php foreach ($allowedDepts as $dept): ?>
-                <option value="<?= e($dept) ?>" <?= $old['department'] === $dept ? 'selected' : '' ?>><?= e($dept) ?></option>
-              <?php endforeach; ?>
-            </select>
+            <label for="productName">Product Name</label>
+            <input type="text" id="productName" name="product_name" value="<?= e($old['product_name']) ?>" placeholder="Acme Cloud API" required>
           </div>
         </div>
         <div class="form-group">
           <label for="regEmail">Work Email</label>
-          <input type="email" id="regEmail" name="email" value="<?= e($old['email']) ?>" placeholder="you@company.com" required>
-        </div>
-        <div class="form-group">
-          <label for="phone">Phone Number</label>
-          <input type="tel" id="phone" name="phone" value="<?= e($old['phone']) ?>" placeholder="4155550142" required>
+          <input type="email" id="regEmail" name="email" value="<?= e($old['email']) ?>" placeholder="alex@acme-cloud.com" required>
         </div>
         <div class="form-group">
           <label for="regPassword">Password</label>
@@ -230,14 +184,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <label for="confirmPassword">Confirm Password</label>
           <input type="password" id="confirmPassword" name="confirm_password" placeholder="Re-enter password" required>
         </div>
-        <button type="submit" class="btn btn-primary">Launch Workspace &amp; Portal</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Workspace</button>
       </form>
-      <p class="auth-switch">Already have an account? <a href="login.php">Sign in here</a></p>
+      <p class="auth-switch">Already have a workspace? <a href="login.php">Sign in</a></p>
     </section>
   </main>
-
-  <footer>
-    <p>&copy; 2026 ResolveAI Inc. · Enterprise AI Service Desk Platform</p>
-  </footer>
 </body>
 </html>

@@ -11,7 +11,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/php/csrf.php';
 require_once __DIR__ . '/php/db.php';
 
-require_auth();
+require_role(['platform_admin', 'business_manager']);
 
 $userId = (int) $_SESSION['user_id'];
 $workspaceId = (int) ($_SESSION['workspace_id'] ?? 0);

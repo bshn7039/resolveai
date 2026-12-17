@@ -57,14 +57,14 @@
     let simCounter = 1041;
 
     const nodes = [
-      { id: 'vpn', label: 'VPN Drop', rx: 0.14, ry: 0.2, col: 'in', meta: 'Network & VPN · Critical · 2h SLA' },
-      { id: 'sso', label: 'SSO 403', rx: 0.14, ry: 0.43, col: 'in', meta: 'Access & SSO · High · 4h SLA' },
-      { id: 'api', label: 'Webhook 502', rx: 0.14, ry: 0.66, col: 'in', meta: 'Billing & API · High · 4h SLA' },
-      { id: 'mdm', label: 'MDM Reset', rx: 0.14, ry: 0.87, col: 'in', meta: 'AI Deflected · 0.4s resolution' },
-      { id: 'core', label: 'DeepSeek Triage', rx: 0.5, ry: 0.52, col: 'hub', meta: 'Classifies product, severity & SLA' },
-      { id: 'deflect', label: 'AI Deflected', rx: 0.85, ry: 0.23, col: 'out', meta: '48% resolved inside Customer Chat' },
-      { id: 'biz', label: 'Business Queue', rx: 0.85, ry: 0.52, col: 'out', meta: 'Scoped to tenant manager & SLA' },
-      { id: 'admin', label: 'Platform Admin', rx: 0.85, ry: 0.81, col: 'out', meta: 'Cross-tenant NOC & XML audit' },
+      { id: 'vpn', label: 'VPN Issue', rx: 0.14, ry: 0.2, col: 'in', meta: 'Urgent network drop -> Routed to team' },
+      { id: 'sso', label: 'Login Help', rx: 0.14, ry: 0.43, col: 'in', meta: 'SSO setup question -> Answered by AI' },
+      { id: 'api', label: 'Billing Query', rx: 0.14, ry: 0.66, col: 'in', meta: 'Webhook timeout -> Ticket created' },
+      { id: 'mdm', label: 'Setup Guide', rx: 0.14, ry: 0.87, col: 'in', meta: 'Device enrollment -> Resolved in chat' },
+      { id: 'core', label: 'ResolveAI Bot', rx: 0.5, ry: 0.52, col: 'hub', meta: 'Answers instantly or creates a ticket' },
+      { id: 'deflect', label: 'Solved in Chat', rx: 0.85, ry: 0.23, col: 'out', meta: '48% resolved before reaching your inbox' },
+      { id: 'biz', label: 'Team Inbox', rx: 0.85, ry: 0.52, col: 'out', meta: 'Clean ticket with full chat history' },
+      { id: 'admin', label: 'Priority SLA', rx: 0.85, ry: 0.81, col: 'out', meta: 'Urgent issues flagged automatically' },
     ];
 
     const edges = [

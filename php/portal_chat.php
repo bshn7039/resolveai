@@ -1,16 +1,21 @@
 <?php
 /**
- * ResolveAI — End-Customer Portal AI Chatbot & Deflection Endpoint
- * Scoped by workspace slug/id; works for customers visiting a business portal.
+ * ResolveAI — CORS-Enabled AI Chatbot & Deflection Endpoint (Used by portal.php & widget.js)
  */
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/db.php';
 
-start_secure_session();
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Accept');
 header('Content-Type: application/json; charset=UTF-8');
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -27,21 +32,29 @@ if (!is_array($input)) {
 }
 
 $workspaceId = (int) ($input['workspace_id'] ?? 0);
-$stmt = $pdo->prepare('SELECT id, name, product_name, is_active FROM workspaces WHERE id = ?');
-$stmt->execute([$workspaceId]);
+$workspaceSlug = trim((string) ($input['workspace'] ?? ''));
+
+if ($workspaceId > 0) {
+    $stmt = $pdo->prepare('SELECT id, name, slug, product_name, is_active FROM workspaces WHERE id = ?');
+    $stmt->execute([$workspaceId]);
+} else {
+    $stmt = $pdo->prepare('SELECT id, name, slug, product_name, is_active FROM workspaces WHERE slug = ?');
+    $stmt->execute([$workspaceSlug !== '' ? $workspaceSlug : 'acme-cloud']);
+}
 $ws = $stmt->fetch();
 
 if (!$ws || (int) $ws['is_active'] !== 1) {
     http_response_code(404);
-    echo json_encode(['error' => 'Support workspace is unavailable or paused.']);
+    echo json_encode(['error' => 'Support workspace is unavailable.']);
     exit;
 }
 
+$resolvedWsId = (int) $ws['id'];
 $action = (string) ($input['action'] ?? 'chat');
 
 if ($action === 'deflect') {
     $upd = $pdo->prepare('UPDATE workspaces SET deflections_count = deflections_count + 1 WHERE id = ?');
-    $upd->execute([$workspaceId]);
+    $upd->execute([$resolvedWsId]);
     echo json_encode(['ok' => true, 'message' => 'Glad our AI assistant resolved your issue!']);
     exit;
 }
@@ -90,7 +103,6 @@ if ($responseBody !== null) {
     exit;
 }
 
-// Local rule-based fallback when Flask service is offline
 $lower = strtolower($message);
 $category = 'Other';
 $priority = 'Medium';
@@ -114,7 +126,7 @@ if (preg_match('/production|outage|critical|all users|entire|down|p1/', $lower))
 }
 
 echo json_encode([
-    'reply'              => "Here are quick steps for {$ws['product_name']}:\n1. Refresh your session and verify network/API status.\n2. Check recent configuration or credential changes.\n3. If the issue persists, click \"Escalate to Support Ticket\" below to reach the {$ws['name']} support team.",
+    'reply'              => "Quick steps for {$ws['product_name']}:\n1. Refresh your session and check service status.\n2. Verify credentials or recent config changes.\n3. Need human support? Click \"Open Ticket\" to reach the {$ws['name']} team.",
     'suggested_category' => $category,
     'suggested_priority' => $priority,
     'source'             => 'php-fallback',

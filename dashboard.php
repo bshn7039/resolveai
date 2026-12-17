@@ -168,9 +168,8 @@ $portalUrl = 'portal.php?workspace=' . urlencode((string) $workspace['slug']);
         <span class="brand-tag">Business Console</span>
       </a>
       <div class="nav-links">
-        <a href="dashboard.php">My Business Queue</a>
-        <a href="<?= e($portalUrl) ?>">Live Customer Portal</a>
-        <a href="help.html">Knowledge Base</a>
+        <a href="dashboard.php">Tickets</a>
+        <a href="<?= e($portalUrl) ?>">Help Page</a>
         <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
         <a href="logout.php" class="btn btn-outline btn-sm">Sign Out (<?= e($fullName) ?>)</a>
       </div>
@@ -181,16 +180,12 @@ $portalUrl = 'portal.php?workspace=' . urlencode((string) $workspace['slug']);
     <section class="section">
       <div class="section-header">
         <div>
-          <h1><?= e($workspace['name']) ?> — Support Operations</h1>
-          <p class="muted-text">
-            View 2 of 3 (Business Manager) · Product: <strong><?= e($workspace['product_name']) ?></strong> ·
-            Plan: <span class="badge badge-low"><?= e($workspace['plan']) ?></span> ·
-            Isolated to your customers &amp; tickets only.
-          </p>
+          <h1><?= e($workspace['name']) ?> Support Desk</h1>
+          <p class="muted-text">Product: <strong><?= e($workspace['product_name']) ?></strong></p>
         </div>
         <div class="badge-group">
-          <a href="<?= e($portalUrl) ?>" class="btn btn-primary btn-sm">Preview Customer View &rarr;</a>
-          <a href="php/export_csv.php" class="btn btn-outline btn-sm">Export Business CSV</a>
+          <a href="<?= e($portalUrl) ?>" class="btn btn-primary btn-sm">Open Help Page &rarr;</a>
+          <a href="php/export_csv.php" class="btn btn-outline btn-sm">Export CSV</a>
         </div>
       </div>
 
@@ -290,9 +285,16 @@ $portalUrl = 'portal.php?workspace=' . urlencode((string) $workspace['slug']);
       </div>
 
       <div class="card">
-        <h2>Customer Portal Branding &amp; Share Link</h2>
-        <p class="muted-text">Share this link with your customers so they can use your AI chatbot &amp; ticket portal:</p>
-        <p><code><?= e($portalUrl) ?></code></p>
+        <h2>Integrate on Any Website</h2>
+        <p class="muted-text">Paste this 1-line script before <code>&lt;/body&gt;</code> on your product or website to show your AI chatbot &amp; ticket widget:</p>
+        <div class="filter-bar">
+          <input type="text" id="embedSnippet" readonly value='&lt;script src="widget.js" data-workspace="<?= e($workspace['slug']) ?>"&gt;&lt;/script&gt;'>
+          <button type="button" id="copyEmbedBtn" class="btn btn-outline btn-sm" onclick="navigator.clipboard?.writeText(document.getElementById('embedSnippet').value); this.textContent='Copied!';">Copy</button>
+        </div>
+        <p class="muted-text">Standalone Help Page: <a href="<?= e($portalUrl) ?>"><?= e($portalUrl) ?></a></p>
+
+        <hr>
+        <h2>Customize Widget &amp; Help Page</h2>
         <form action="dashboard.php" method="post">
           <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
           <input type="hidden" name="action" value="update_portal">
