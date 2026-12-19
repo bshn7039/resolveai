@@ -11,7 +11,7 @@ require_once __DIR__ . '/php/db.php';
 start_secure_session();
 
 $allWorkspaces = $pdo->query('SELECT id, name, slug, product_name, brand_color FROM workspaces WHERE is_active = 1 ORDER BY id ASC')->fetchAll();
-$requestedSlug = trim((string) ($_GET['workspace'] ?? 'acme-cloud'));
+$requestedSlug = trim((string) ($_GET['workspace'] ?? ''));
 
 $wsStmt = $pdo->prepare('SELECT * FROM workspaces WHERE slug = ? AND is_active = 1 LIMIT 1');
 $wsStmt->execute([$requestedSlug]);
@@ -402,6 +402,34 @@ if ($lookupCode !== '' && filter_var($lookupEmail, FILTER_VALIDATE_EMAIL)) {
         chatWin.scrollTop = chatWin.scrollHeight;
       }
 
+      let lastDraft = null;
+
+      function applyTicketDraft(draft, highlight) {
+        if (!draft) return;
+        const fields = [
+          ['#custName', draft.full_name],
+          ['#custEmail', draft.email],
+          ['#ticketTitle', draft.title],
+          ['#ticketCategory', draft.category],
+          ['#ticketPriority', draft.priority],
+          ['#ticketDesc', draft.description],
+          ['#locationInput', draft.location],
+        ];
+        fields.forEach(([sel, val]) => {
+          const el = document.querySelector(sel);
+          if (!el || !val) return;
+          el.value = String(val);
+          if (highlight) {
+            el.classList.remove('ai-autofilled');
+            void el.offsetWidth;
+            el.classList.add('ai-autofilled');
+          }
+        });
+        if (highlight) {
+          document.querySelector('#ticketForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const message = input.value.trim();
@@ -427,8 +455,19 @@ if ($lookupCode !== '' && filter_var($lookupEmail, FILTER_VALIDATE_EMAIL)) {
             category: data.suggested_category || 'Other',
             priority: data.suggested_priority || 'Medium',
           };
+          lastDraft = data.ticket_draft || {
+            title: lastMsg.slice(0, 72),
+            category: lastTriage.category,
+            priority: lastTriage.priority,
+            description: lastMsg,
+          };
+          if (data.fill_form) {
+            applyTicketDraft(lastDraft, true);
+            if (feedbackEl) feedbackEl.textContent = 'AI filled the ticket form from your chat — review and click Submit Ticket.';
+          } else {
+            if (feedbackEl) feedbackEl.textContent = '';
+          }
           if (actionsBox) actionsBox.hidden = false;
-          if (feedbackEl) feedbackEl.textContent = '';
         } catch (err) {
           addBubble('AI Assistant', err.message || 'Unable to connect.', false);
           if (feedbackEl) feedbackEl.textContent = '';
@@ -448,15 +487,14 @@ if ($lookupCode !== '' && filter_var($lookupEmail, FILTER_VALIDATE_EMAIL)) {
       });
 
       escalateBtn?.addEventListener('click', () => {
-        const titleEl = document.querySelector('#ticketTitle');
-        const catEl = document.querySelector('#ticketCategory');
-        const prioEl = document.querySelector('#ticketPriority');
-        const descEl = document.querySelector('#ticketDesc');
-        if (titleEl) titleEl.value = lastMsg.slice(0, 72);
-        if (catEl) catEl.value = lastTriage.category;
-        if (prioEl) prioEl.value = lastTriage.priority;
-        if (descEl) descEl.value = lastMsg;
-        document.querySelector('#custName')?.focus();
+        applyTicketDraft(lastDraft || {
+          title: lastMsg.slice(0, 72),
+          category: lastTriage.category,
+          priority: lastTriage.priority,
+          description: lastMsg,
+        }, true);
+        const nameEl = document.querySelector('#custName');
+        if (nameEl && !nameEl.value.trim()) nameEl.focus();
       });
     });
   </script>

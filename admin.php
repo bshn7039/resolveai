@@ -7,8 +7,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/php/csrf.php';
 require_once __DIR__ . '/php/db.php';
+require_once __DIR__ . '/php/ai_context.php';
 
 require_role(['platform_admin']);
+ensure_ai_context_schema($pdo);
 
 $fullName = (string) ($_SESSION['full_name'] ?? 'Platform Admin');
 $errors = [];
@@ -23,7 +25,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $action = (string) ($_POST['action'] ?? '');
 
-        if ($action === 'toggle_workspace') {
+        if ($action === 'update_global_ai_context') {
+            $ctx = trim((string) ($_POST['global_ai_context'] ?? ''));
+            if (mb_strlen($ctx) < 10) {
+                $errors[] = 'Global AI context should be at least 10 characters.';
+            } else {
+                set_global_ai_context($pdo, $ctx);
+                $flash = 'Global AI context updated across all workspaces.';
+            }
+        } elseif ($action === 'toggle_workspace') {
             $wsId = filter_input(INPUT_POST, 'workspace_id', FILTER_VALIDATE_INT);
             if ($wsId) {
                 $stmt = $pdo->prepare('UPDATE workspaces SET is_active = 1 - is_active WHERE id = ?');
@@ -93,7 +103,16 @@ $workspaces = $pdo->query(
 )->fetchAll();
 
 $totalBusinesses = count($workspaces);
+$activeBusinesses = count(array_filter($workspaces, fn($w) => (int) $w['is_active'] === 1));
 $totalDeflections = array_sum(array_map(fn($w) => (int) $w['deflections_count'], $workspaces));
+$firstActiveSlug = '';
+foreach ($workspaces as $w) {
+    if ((int) $w['is_active'] === 1) {
+        $firstActiveSlug = (string) $w['slug'];
+        break;
+    }
+}
+$samplePortalUrl = $firstActiveSlug !== '' ? 'portal.php?workspace=' . urlencode($firstActiveSlug) : 'portal.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -116,7 +135,7 @@ $totalDeflections = array_sum(array_map(fn($w) => (int) $w['deflections_count'],
       </a>
       <div class="nav-links">
         <a href="admin.php">Workspaces</a>
-        <a href="portal.php?workspace=acme-cloud">Sample Help Page</a>
+        <a href="<?= e($samplePortalUrl) ?>">Help Page</a>
         <a href="index.html">Home</a>
         <button type="button" id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Toggle color theme">Dark</button>
         <a href="logout.php" class="btn btn-outline btn-sm">Sign Out (<?= e($fullName) ?>)</a>
@@ -151,7 +170,7 @@ $totalDeflections = array_sum(array_map(fn($w) => (int) $w['deflections_count'],
     <section class="kpi-grid" aria-label="Platform Global KPIs">
       <div class="kpi-card">
         <div class="kpi-label">Active Businesses</div>
-        <div class="kpi-value"><?= (int) $totalBusinesses ?></div>
+        <div class="kpi-value"><?= (int) $activeBusinesses ?></div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Global Tickets</div>
@@ -211,6 +230,20 @@ $totalDeflections = array_sum(array_map(fn($w) => (int) $w['deflections_count'],
         <p class="muted-text">Aggregate status chart across every business on ResolveAI.</p>
         <canvas id="statusChart" width="420" height="220" data-remote="true" aria-label="Global ticket status chart"></canvas>
       </div>
+    </section>
+
+    <section class="section card">
+      <h2>Global AI Context (All Workspaces)</h2>
+      <p class="muted-text">Layer 1 instructions included in every AI chat across ResolveAI. Each company manager adds their own Layer 2 company context on top of this.</p>
+      <form action="admin.php" method="post">
+        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+        <input type="hidden" name="action" value="update_global_ai_context">
+        <div class="form-group">
+          <label for="globalAiContext">General AI Instructions</label>
+          <textarea id="globalAiContext" name="global_ai_context" rows="4" required><?= e(get_global_ai_context($pdo)) ?></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Save Global AI Context</button>
+      </form>
     </section>
 
     <section class="section">

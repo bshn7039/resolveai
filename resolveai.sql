@@ -21,6 +21,7 @@ CREATE TABLE workspaces (
   plan ENUM('Growth', 'Business AI', 'Enterprise') NOT NULL DEFAULT 'Business AI',
   brand_color VARCHAR(20) NOT NULL DEFAULT '#c91845',
   welcome_message VARCHAR(255) NOT NULL DEFAULT 'Hi! Ask our AI assistant anything or open a support ticket.',
+  ai_context TEXT NULL,
   deflections_count INT NOT NULL DEFAULT 0,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -78,6 +79,12 @@ CREATE TABLE ticket_replies (
   CONSTRAINT fk_replies_sender FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE platform_settings (
+  setting_key VARCHAR(64) PRIMARY KEY,
+  setting_value TEXT NOT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
 CREATE TABLE password_resets (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
@@ -97,33 +104,10 @@ CREATE TABLE login_attempts (
   INDEX idx_attempts_ip_time (ip_address, attempted_at)
 ) ENGINE=InnoDB;
 
--- Seed Workspaces
-INSERT INTO workspaces (name, slug, product_name, plan, brand_color, welcome_message, deflections_count, is_active) VALUES
-('Acme Cloud Inc.', 'acme-cloud', 'Acme Cloud', 'Enterprise', '#c91845', 'Welcome to Acme Cloud Support. Ask a question, or open a ticket if you still need a person.', 14, 1),
-('FinTech Ops', 'fintech-ops', 'FinTech Billing', 'Business AI', '#0f766e', 'Need help with a payment or an invoice? Start here.', 9, 1);
-
--- Demo Accounts across all 3 views:
--- View 1 (Platform Admin):    admin@resolveai.io / Admin@123
--- View 2 (Acme Manager):      alex@acme-cloud.com / Manager@123
--- View 2 (FinTech Manager):   priya@fintechops.io / Manager@123
--- View 3 (Acme Customer):     dana@client-acme.com / Customer@123
--- View 3 (FinTech Customer):  sam@client-fintech.io / Customer@123
+-- Initial Platform Admin & Global AI Context (no fake/demo companies or tickets)
+-- Admin Login: admin@resolveai.io / Admin@123
 INSERT INTO users (workspace_id, full_name, job_title, department, email, phone, password_hash, role) VALUES
-(NULL, 'Jordan Vance', 'ResolveAI Platform Lead', 'Platform Engineering', 'admin@resolveai.io', '4155550100', '$2y$10$1Lu00rhgXpvCcvLW5T5go.alsWhtRDRdNf2rOM.P/47ST6nJmqUrW', 'platform_admin'),
-(1, 'Alex Mercer', 'Head of Support', 'Customer Operations', 'alex@acme-cloud.com', '4155550142', '$2y$10$Ss0ncrQ4JNRxrrzyENocdeKjt2OawPdcwXidY5PXZUj4WaQigO72i', 'business_manager'),
-(2, 'Priya Nair', 'Support Operations Lead', 'Customer Operations', 'priya@fintechops.io', '4155550188', '$2y$10$Ss0ncrQ4JNRxrrzyENocdeKjt2OawPdcwXidY5PXZUj4WaQigO72i', 'business_manager'),
-(1, 'Dana Brooks', 'IT Systems Buyer', 'Infrastructure', 'dana@client-acme.com', '4155550166', '$2y$10$nO5wrV3BDZE4sx8sWQYEMOaAwL.kJFO1pj0ZN826IcTbFgbzP.PxO', 'customer'),
-(2, 'Samira Khan', 'Payments Engineer', 'Engineering', 'sam@client-fintech.io', '4155550177', '$2y$10$nO5wrV3BDZE4sx8sWQYEMOaAwL.kJFO1pj0ZN826IcTbFgbzP.PxO', 'customer');
+(NULL, 'Jordan Vance', 'ResolveAI Platform Lead', 'Platform Engineering', 'admin@resolveai.io', '', '$2y$10$1Lu00rhgXpvCcvLW5T5go.alsWhtRDRdNf2rOM.P/47ST6nJmqUrW', 'platform_admin');
 
-INSERT INTO tickets (workspace_id, ticket_code, customer_id, assigned_to, product_area, title, category, priority, description, location, status, sla_due_at, resolved_at) VALUES
-(1, 'INC-1001', 4, 2, 'Acme Cloud', 'Cannot sign in after a password reset', 'Account', 'High', 'I reset my password and still see an error when I try to sign in.', 'London', 'Open', DATE_ADD(NOW(), INTERVAL 4 HOUR), NULL),
-(1, 'INC-1002', 4, 2, 'Acme Cloud', 'Report download stays blank', 'Product', 'Medium', 'The monthly report opens, but the page stays empty.', 'Remote', 'In Progress', DATE_ADD(NOW(), INTERVAL 24 HOUR), NULL),
-(1, 'INC-1003', 4, 2, 'Acme Cloud', 'Need a copy of last month’s invoice', 'Billing', 'Low', 'Please resend the invoice from last month to this email.', 'Austin', 'Resolved', DATE_SUB(NOW(), INTERVAL 2 HOUR), NOW()),
-(2, 'INC-1004', 5, 3, 'FinTech Billing', 'Card was charged twice', 'Billing', 'High', 'Our card shows two charges for the same monthly plan.', 'New York', 'Waiting on Customer', DATE_ADD(NOW(), INTERVAL 5 HOUR), NULL),
-(2, 'INC-1005', 5, 3, 'FinTech Billing', 'Please add a teammate to the account', 'Account', 'Low', 'We need one more person to view invoices.', 'New York', 'Resolved', DATE_SUB(NOW(), INTERVAL 10 HOUR), NOW());
-
-INSERT INTO ticket_replies (ticket_id, sender_id, is_internal, message) VALUES
-(1, 2, 1, 'Asked Dana to try the reset link from a private window before we reply again.'),
-(1, 2, 0, 'Hi Dana, we sent a fresh sign-in link. Please try that and tell us if it still fails.'),
-(2, 2, 0, 'Which report were you opening, and about what time did the page go blank?'),
-(4, 3, 0, 'We found the extra charge and started a refund. Please confirm once it appears on your card.');
+INSERT INTO platform_settings (setting_key, setting_value) VALUES
+('global_ai_context', 'Be friendly, clear, and concise. Answer using the company context first. Never ask for passwords, card numbers, or API keys. Give practical step-by-step help before escalating. If the customer asks you to open, create, or fill a support ticket form, set fill_form to true and populate ticket_draft with every detail available from the conversation.');

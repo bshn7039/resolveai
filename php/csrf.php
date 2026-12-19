@@ -56,8 +56,8 @@ function home_for_role(): string
     if (is_business_manager()) {
         return 'dashboard.php';
     }
-    $slug = (string) ($_SESSION['workspace_slug'] ?? 'acme-cloud');
-    return 'portal.php?workspace=' . rawurlencode($slug);
+    $slug = (string) ($_SESSION['workspace_slug'] ?? '');
+    return $slug !== '' ? 'portal.php?workspace=' . rawurlencode($slug) : 'portal.php';
 }
 
 function csrf_token(): string

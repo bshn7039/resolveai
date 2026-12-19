@@ -8,8 +8,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/php/csrf.php';
 require_once __DIR__ . '/php/db.php';
+require_once __DIR__ . '/php/ai_context.php';
 
 require_role(['business_manager']);
+ensure_ai_context_schema($pdo);
 
 $userId = (int) $_SESSION['user_id'];
 $workspaceId = (int) ($_SESSION['workspace_id'] ?? 0);
@@ -64,22 +66,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($action === 'update_portal') {
             $productName = trim((string) ($_POST['product_name'] ?? ''));
-            $brandColor = trim((string) ($_POST['brand_color'] ?? '#4f46e5'));
+            $brandColor = trim((string) ($_POST['brand_color'] ?? '#c91845'));
             $welcome = trim((string) ($_POST['welcome_message'] ?? ''));
+            $aiContext = trim((string) ($_POST['ai_context'] ?? ''));
 
             if (mb_strlen($productName) < 2) {
                 $errors[] = 'Product name must be at least 2 characters.';
             }
             if (!preg_match('/^#[0-9a-fA-F]{6}$/', $brandColor)) {
-                $brandColor = '#4f46e5';
+                $brandColor = '#c91845';
             }
             if (mb_strlen($welcome) < 5) {
                 $errors[] = 'Welcome greeting must be at least 5 characters.';
             }
 
             if (!$errors) {
-                $upd = $pdo->prepare('UPDATE workspaces SET product_name = ?, brand_color = ?, welcome_message = ? WHERE id = ?');
-                $upd->execute([$productName, $brandColor, $welcome, $workspaceId]);
+                $upd = $pdo->prepare('UPDATE workspaces SET product_name = ?, brand_color = ?, welcome_message = ?, ai_context = ? WHERE id = ?');
+                $upd->execute([$productName, $brandColor, $welcome, $aiContext !== '' ? $aiContext : null, $workspaceId]);
                 header('Location: dashboard.php?saved_portal=1');
                 exit;
             }
@@ -290,8 +293,14 @@ $portalUrl = 'portal.php?workspace=' . urlencode((string) $workspace['slug']);
       <div class="card">
         <h2>Integrate on Any Website</h2>
         <p class="muted-text">Paste this 1-line script before <code>&lt;/body&gt;</code> on your product or website to show your AI chatbot &amp; ticket widget:</p>
+        <?php
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        $basePath = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['PHP_SELF'] ?? '/dashboard.php'))), '/');
+        $widgetScriptUrl = "{$scheme}://{$host}{$basePath}/widget.js";
+        ?>
         <div class="filter-bar">
-          <input type="text" id="embedSnippet" readonly value='&lt;script src="widget.js" data-workspace="<?= e($workspace['slug']) ?>"&gt;&lt;/script&gt;'>
+          <input type="text" id="embedSnippet" readonly value='&lt;script src="<?= e($widgetScriptUrl) ?>" data-workspace="<?= e($workspace['slug']) ?>"&gt;&lt;/script&gt;'>
           <button type="button" id="copyEmbedBtn" class="btn btn-outline btn-sm" onclick="navigator.clipboard?.writeText(document.getElementById('embedSnippet').value); this.textContent='Copied!';">Copy</button>
         </div>
         <p class="muted-text">Standalone Help Page: <a href="<?= e($portalUrl) ?>"><?= e($portalUrl) ?></a></p>
@@ -315,7 +324,12 @@ $portalUrl = 'portal.php?workspace=' . urlencode((string) $workspace['slug']);
             <label for="wsWelcome">Customer Chatbot Greeting</label>
             <input type="text" id="wsWelcome" name="welcome_message" value="<?= e($workspace['welcome_message']) ?>" required>
           </div>
-          <button type="submit" class="btn btn-outline btn-sm">Save Portal Branding</button>
+          <div class="form-group">
+            <label for="wsAiContext">Company AI Context &amp; Common Issues</label>
+            <textarea id="wsAiContext" name="ai_context" rows="5" placeholder="Describe what your company does, common issues customers hit, step-by-step fixes, refund/SLA rules, and support hours..."><?= e((string) ($workspace['ai_context'] ?? '')) ?></textarea>
+            <p class="muted-text" style="margin:6px 0 0; font-size:0.82rem;">Layer 2 context: your AI chatbot uses this alongside ResolveAI's global guidelines to guide customers and fill ticket forms accurately.</p>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Save Portal &amp; AI Context</button>
         </form>
 
         <hr>

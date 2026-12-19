@@ -1,11 +1,12 @@
 <?php
 /**
- * ResolveAI — CORS-Enabled AI Chatbot & Deflection Endpoint (Used by portal.php & widget.js)
+ * ResolveAI — CORS-Enabled AI Chatbot Endpoint (2-Layer Context + Auto-Fill Form Support)
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/ai_context.php';
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
@@ -23,6 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+ensure_ai_context_schema($pdo);
+
 $raw = file_get_contents('php://input');
 $input = json_decode($raw ?: '{}', true);
 if (!is_array($input)) {
@@ -35,11 +38,13 @@ $workspaceId = (int) ($input['workspace_id'] ?? 0);
 $workspaceSlug = trim((string) ($input['workspace'] ?? ''));
 
 if ($workspaceId > 0) {
-    $stmt = $pdo->prepare('SELECT id, name, slug, product_name, is_active FROM workspaces WHERE id = ?');
+    $stmt = $pdo->prepare('SELECT id, name, slug, product_name, ai_context, is_active FROM workspaces WHERE id = ?');
     $stmt->execute([$workspaceId]);
+} elseif ($workspaceSlug !== '') {
+    $stmt = $pdo->prepare('SELECT id, name, slug, product_name, ai_context, is_active FROM workspaces WHERE slug = ?');
+    $stmt->execute([$workspaceSlug]);
 } else {
-    $stmt = $pdo->prepare('SELECT id, name, slug, product_name, is_active FROM workspaces WHERE slug = ?');
-    $stmt->execute([$workspaceSlug !== '' ? $workspaceSlug : 'acme-cloud']);
+    $stmt = $pdo->query('SELECT id, name, slug, product_name, ai_context, is_active FROM workspaces WHERE is_active = 1 ORDER BY id ASC LIMIT 1');
 }
 $ws = $stmt->fetch();
 
@@ -60,7 +65,7 @@ if ($action === 'deflect') {
 }
 
 $message = trim((string) ($input['message'] ?? ''));
-$history = is_array($input['history'] ?? null) ? array_slice($input['history'], -8) : [];
+$history = is_array($input['history'] ?? null) ? array_slice($input['history'], -10) : [];
 
 if ($message === '') {
     http_response_code(400);
@@ -68,13 +73,18 @@ if ($message === '') {
     exit;
 }
 
+$globalContext = get_global_ai_context($pdo);
+$companyContext = trim((string) ($ws['ai_context'] ?? ''));
+
 $baseFlask = rtrim(getenv('RESOLVEAI_FLASK_BASE_URL') ?: 'http://127.0.0.1:5000', '/');
 $endpoint = $baseFlask . '/portal-chat';
 $payload = [
-    'message'      => $message,
-    'business'     => (string) $ws['name'],
-    'product_name' => (string) $ws['product_name'],
-    'history'      => $history,
+    'message'         => $message,
+    'business'        => (string) $ws['name'],
+    'product_name'    => (string) $ws['product_name'],
+    'global_context'  => $globalContext,
+    'company_context' => $companyContext,
+    'history'         => $history,
 ];
 
 $responseBody = null;
@@ -87,7 +97,7 @@ if (function_exists('curl_init')) {
         CURLOPT_POSTFIELDS     => json_encode($payload),
         CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 16,
+        CURLOPT_TIMEOUT        => 20,
     ]);
     $res = curl_exec($ch);
     $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -103,6 +113,7 @@ if ($responseBody !== null) {
     exit;
 }
 
+// Local rule-based fallback when Flask service is offline
 $lower = strtolower($message);
 $category = 'Other';
 $priority = 'Medium';
@@ -121,8 +132,26 @@ if (preg_match('/production|outage|critical|all users|entire|down|p1/', $lower))
     $priority = 'High';
 }
 
+$fillForm = (bool) preg_match('/\b(fill|create|open|submit|raise|file|log)\b.*\b(form|ticket|issue)\b|\bfill it\b|\bopen ticket\b/i', $message);
+$emailMatch = '';
+if (preg_match('/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/', $message, $em)) {
+    $emailMatch = strtolower($em[0]);
+}
+
 echo json_encode([
-    'reply'              => "Quick steps for {$ws['product_name']}:\n1. Refresh your session and check service status.\n2. Verify credentials or recent config changes.\n3. Need human support? Click \"Open Ticket\" to reach the {$ws['name']} team.",
+    'reply'              => $fillForm
+        ? "I've pre-filled the {$ws['name']} support ticket form with your details. Please review it and click Submit Ticket."
+        : "Quick steps for {$ws['product_name']}:\n1. Refresh your session and try again.\n2. Note any error message you see.\n3. Ask me to \"fill the ticket form\" whenever you want the {$ws['name']} team to help.",
+    'fill_form'          => $fillForm,
+    'ticket_draft'       => [
+        'full_name'   => '',
+        'email'       => $emailMatch,
+        'title'       => mb_substr($message, 0, 72),
+        'category'    => $category,
+        'priority'    => $priority,
+        'description' => $message,
+        'location'    => '',
+    ],
     'suggested_category' => $category,
     'suggested_priority' => $priority,
     'source'             => 'php-fallback',

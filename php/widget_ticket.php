@@ -18,9 +18,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $slug = trim((string) ($_GET['workspace'] ?? 'acme-cloud'));
-    $stmt = $pdo->prepare('SELECT id, name, slug, product_name, brand_color, welcome_message, is_active FROM workspaces WHERE slug = ? LIMIT 1');
-    $stmt->execute([$slug]);
+    $slug = trim((string) ($_GET['workspace'] ?? ''));
+    if ($slug !== '') {
+        $stmt = $pdo->prepare('SELECT id, name, slug, product_name, brand_color, welcome_message, is_active FROM workspaces WHERE slug = ? LIMIT 1');
+        $stmt->execute([$slug]);
+    } else {
+        $stmt = $pdo->query('SELECT id, name, slug, product_name, brand_color, welcome_message, is_active FROM workspaces WHERE is_active = 1 ORDER BY id ASC LIMIT 1');
+    }
     $ws = $stmt->fetch();
 
     if (!$ws || (int) $ws['is_active'] !== 1) {
@@ -42,9 +46,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $slug = trim((string) ($input['workspace'] ?? 'acme-cloud'));
-    $wsStmt = $pdo->prepare('SELECT id, name, slug, product_name, is_active FROM workspaces WHERE slug = ? LIMIT 1');
-    $wsStmt->execute([$slug]);
+    $slug = trim((string) ($input['workspace'] ?? ''));
+    if ($slug !== '') {
+        $wsStmt = $pdo->prepare('SELECT id, name, slug, product_name, is_active FROM workspaces WHERE slug = ? LIMIT 1');
+        $wsStmt->execute([$slug]);
+    } else {
+        $wsStmt = $pdo->query('SELECT id, name, slug, product_name, is_active FROM workspaces WHERE is_active = 1 ORDER BY id ASC LIMIT 1');
+    }
     $ws = $wsStmt->fetch();
 
     if (!$ws || (int) $ws['is_active'] !== 1) {

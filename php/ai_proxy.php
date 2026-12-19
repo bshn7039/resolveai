@@ -7,9 +7,12 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/ai_context.php';
 
 start_secure_session();
 header('Content-Type: application/json; charset=UTF-8');
+ensure_ai_context_schema($pdo);
 
 if (empty($_SESSION['user_id'])) {
     http_response_code(401);
@@ -39,6 +42,15 @@ if ($action === 'draft_reply' && !is_manager_or_admin()) {
     exit;
 }
 
+$globalContext = get_global_ai_context($pdo);
+$companyContext = '';
+$wsId = (int) ($_SESSION['workspace_id'] ?? 0);
+if ($wsId > 0) {
+    $wsStmt = $pdo->prepare('SELECT ai_context FROM workspaces WHERE id = ? LIMIT 1');
+    $wsStmt->execute([$wsId]);
+    $companyContext = trim((string) ($wsStmt->fetchColumn() ?: ''));
+}
+
 $baseFlask = rtrim(getenv('RESOLVEAI_FLASK_BASE_URL') ?: 'http://127.0.0.1:5000', '/');
 
 if ($action === 'draft_reply') {
@@ -50,7 +62,13 @@ if ($action === 'draft_reply') {
         exit;
     }
     $endpoint = $baseFlask . '/draft-reply';
-    $payload = ['title' => $title, 'description' => $desc, 'category' => (string) ($input['category'] ?? '')];
+    $payload = [
+        'title'           => $title,
+        'description'     => $desc,
+        'category'        => (string) ($input['category'] ?? ''),
+        'global_context'  => $globalContext,
+        'company_context' => $companyContext,
+    ];
 } else {
     $message = trim((string) ($input['message'] ?? ''));
     if ($message === '') {
@@ -59,7 +77,11 @@ if ($action === 'draft_reply') {
         exit;
     }
     $endpoint = $baseFlask . '/chat';
-    $payload = ['message' => $message];
+    $payload = [
+        'message'         => $message,
+        'global_context'  => $globalContext,
+        'company_context' => $companyContext,
+    ];
 }
 
 $responseBody = null;

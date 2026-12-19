@@ -130,8 +130,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Get Started — ResolveAI</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/validate.js" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=<?= filemtime(__DIR__ . '/css/style.css') ?>">
+  <script src="js/validate.js?v=<?= filemtime(__DIR__ . '/js/validate.js') ?>" defer></script>
 </head>
 <body class="page-auth">
   <header>
@@ -142,7 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </a>
       <div class="nav-links">
         <a href="about.html">About</a>
-        <a href="portal.php?workspace=acme-cloud">Help Page</a>
+        <a href="portal.php">Help Page</a>
         <a href="login.php">Sign In</a>
         <a href="register.php" class="btn btn-primary btn-sm">Get Started</a>
         <button type="button" id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Toggle color theme">Dark</button>
@@ -151,7 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </header>
 
   <main class="container">
-    <section class="auth-card">
+    <section class="auth-card auth-card--wide">
       <p class="auth-brand">ResolveAI</p>
       <h1>Create your workspace</h1>
       <p class="muted-text">AI chatbot, help page, and embed widget — ready in under a minute.</p>
@@ -207,7 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               required>
           </div>
         </div>
-        <p class="slug-preview muted-text" id="slugPreview">Help page URL: <code>portal.php?workspace=your-company</code></p>
+        <p class="slug-preview muted-text" id="slugPreview"><span class="live-dot"></span> Help page URL: <code>portal.php?workspace=your-company</code></p>
 
         <div class="form-group">
           <label for="regEmail">Work Email</label>
@@ -232,7 +232,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               placeholder="Min 8 chars, letter + number"
               autocomplete="new-password"
               required>
-            <button type="button" class="pw-toggle" data-toggle-pw="regPassword" aria-label="Show password" aria-pressed="false">Show</button>
+            <button type="button" class="pw-toggle" data-toggle-pw="regPassword" aria-label="Show password" aria-pressed="false" title="Show password">
+              <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M6.61 6.61A18.5 18.5 0 0 0 2 12s3.5 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            </button>
           </div>
           <p class="caps-hint" id="regCapsHint" hidden>Caps Lock is on</p>
           <div class="strength-meter" id="regStrength" hidden>
@@ -259,7 +262,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               placeholder="Re-enter password"
               autocomplete="new-password"
               required>
-            <button type="button" class="pw-toggle" data-toggle-pw="confirmPassword" aria-label="Show password" aria-pressed="false">Show</button>
+            <button type="button" class="pw-toggle" data-toggle-pw="confirmPassword" aria-label="Show password" aria-pressed="false" title="Show password">
+              <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M6.61 6.61A18.5 18.5 0 0 0 2 12s3.5 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            </button>
           </div>
           <p class="match-hint" id="confirmPasswordMatch" hidden></p>
         </div>
@@ -268,8 +274,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </form>
 
       <div class="auth-divider"><span>Already have a workspace?</span></div>
-      <p class="auth-switch" style="margin-top:0;"><a href="login.php" class="btn btn-outline btn-full">Sign in</a></p>
-      <p class="auth-switch muted-text" style="font-size:0.82rem;">Customers do not need an account — they use your Help Page or chat widget directly.</p>
+      <a href="login.php" class="btn btn-outline btn-full">Sign in</a>
+      <p class="auth-alt-note muted-text">Customers do not need an account — they use your Help Page or chat widget directly.</p>
     </section>
   </main>
 </body>

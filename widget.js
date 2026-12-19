@@ -5,7 +5,7 @@
  */
 (function () {
   const scriptEl = document.currentScript;
-  const workspaceSlug = (scriptEl && scriptEl.dataset.workspace) || 'acme-cloud';
+  let workspaceSlug = (scriptEl && scriptEl.dataset.workspace) || '';
   const baseUrl = scriptEl && scriptEl.src
     ? new URL('.', scriptEl.src).href.replace(/\/$/, '')
     : '.';
@@ -176,6 +176,8 @@
       const data = await res.json();
       const ws = data.workspace;
       if (ws) {
+        workspaceSlug = ws.slug || workspaceSlug;
+        fullPortalLink.href = `${baseUrl}/portal.php?workspace=${encodeURIComponent(workspaceSlug)}`;
         businessName = ws.name;
         productName = ws.product_name;
         brandColor = ws.brand_color || brandColor;
@@ -224,8 +226,17 @@
         category: data.suggested_category || 'Other',
         priority: data.suggested_priority || 'Medium',
       };
+      if (data.fill_form && data.ticket_draft) {
+        const d = data.ticket_draft;
+        if (d.full_name) shadow.getElementById('tName').value = d.full_name;
+        if (d.email) shadow.getElementById('tEmail').value = d.email;
+        if (d.title) shadow.getElementById('tTitle').value = d.title;
+        if (d.description) shadow.getElementById('tDesc').value = d.description;
+        ticketNote.textContent = 'AI filled this form from your chat — review and click Submit Ticket.';
+        switchTab('ticket');
+      }
       chatActions.hidden = false;
-      chatNote.textContent = '';
+      chatNote.textContent = data.fill_form ? 'Form auto-filled from your chat.' : '';
     } catch (_) {
       addMsg('Support service unavailable. Switch to Open Ticket to reach our team.', false);
       chatNote.textContent = '';

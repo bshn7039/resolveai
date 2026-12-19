@@ -72,11 +72,20 @@
       btn.addEventListener('click', () => {
         const input = document.getElementById(btn.dataset.togglePw);
         if (!input) return;
-        const showing = input.type === 'text';
-        input.type = showing ? 'password' : 'text';
-        btn.textContent = showing ? 'Show' : 'Hide';
-        btn.setAttribute('aria-pressed', String(!showing));
-        btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+        const willShow = input.type === 'password';
+        input.type = willShow ? 'text' : 'password';
+        btn.classList.toggle('is-showing', willShow);
+        btn.setAttribute('aria-pressed', String(willShow));
+        btn.setAttribute('aria-label', willShow ? 'Hide password' : 'Show password');
+        btn.title = willShow ? 'Hide password' : 'Show password';
+        const showIcon = btn.querySelector('.icon-eye');
+        const hideIcon = btn.querySelector('.icon-eye-off');
+        if (showIcon && hideIcon) {
+          showIcon.toggleAttribute('hidden', willShow);
+          hideIcon.toggleAttribute('hidden', !willShow);
+        } else {
+          btn.textContent = willShow ? 'Hide' : 'Show';
+        }
         input.focus();
       });
     });
@@ -86,6 +95,7 @@
     const pairs = [
       ['#loginPassword', '#loginCapsHint'],
       ['#regPassword', '#regCapsHint'],
+      ['#newPassword', '#resetCapsHint'],
     ];
     pairs.forEach(([inputSel, hintSel]) => {
       const input = document.querySelector(inputSel);
@@ -254,6 +264,23 @@
     });
   }
 
+  function initForgotValidation() {
+    const form = document.querySelector('#forgotForm');
+    if (!form) return;
+    const box = document.querySelector('#forgotErrors');
+
+    form.addEventListener('submit', (e) => {
+      const emailOk = validateEmail(form.email.value.trim());
+      setFieldValidity(form.email, emailOk);
+      if (!emailOk) {
+        e.preventDefault();
+        showFormErrors(box, ['Please enter a valid work email address.'], form.email);
+      } else {
+        showFormErrors(box, []);
+      }
+    });
+  }
+
   function initResetValidation() {
     const form = document.querySelector('#resetForm');
     if (!form) return;
@@ -326,6 +353,7 @@
     initSlugPreview();
     initRegisterValidation();
     initLoginValidation();
+    initForgotValidation();
     initResetValidation();
     initTicketValidation();
     initScrollReveals();

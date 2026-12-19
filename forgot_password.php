@@ -61,8 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Reset Password — ResolveAI</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/validate.js" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=<?= filemtime(__DIR__ . '/css/style.css') ?>">
+  <script src="js/validate.js?v=<?= filemtime(__DIR__ . '/js/validate.js') ?>" defer></script>
 </head>
 <body class="page-auth">
   <header>
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </a>
       <div class="nav-links">
         <a href="about.html">About</a>
-        <a href="portal.php?workspace=acme-cloud">Help Page</a>
+        <a href="portal.php">Help Page</a>
         <a href="login.php">Sign In</a>
         <a href="register.php" class="btn btn-primary btn-sm">Get Started</a>
         <button type="button" id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Toggle color theme">Dark</button>
@@ -88,7 +88,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <p class="muted-text">Enter your work email and we will generate a 30-minute reset link.</p>
 
       <?php if ($error !== ''): ?>
-        <div class="alert alert-error" role="alert"><?= e($error) ?></div>
+        <div id="forgotErrors" class="alert alert-error" role="alert"><?= e($error) ?></div>
+      <?php else: ?>
+        <div id="forgotErrors" class="alert alert-error" role="alert" hidden></div>
       <?php endif; ?>
 
       <?php if ($submitted): ?>
@@ -96,8 +98,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           If an account exists for <strong><?= e($emailValue) ?></strong>, a password reset link is ready and expires in 30 minutes.
         </div>
         <?php if ($devResetUrl !== ''): ?>
-          <div class="ai-box" style="margin-bottom:16px;">
-            <p class="muted-text" style="margin-bottom:10px;">
+          <div class="recovery-box">
+            <p class="muted-text">
               <strong>Local Development Preview:</strong> No mail server is configured on localhost, so you can open your reset link directly:
             </p>
             <a href="<?= e($devResetUrl) ?>" class="btn btn-primary btn-sm">Reset Password Now &rarr;</a>
