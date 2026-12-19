@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $priority = trim((string) ($input['priority'] ?? 'Medium'));
     $desc = trim((string) ($input['description'] ?? ''));
 
-    $allowedCategories = ['Network & VPN', 'Hardware & Devices', 'Software & SaaS', 'Access & SSO', 'Billing & Ops', 'Other'];
+    $allowedCategories = ['Billing', 'Account', 'Product', 'Other'];
     $allowedPriorities = ['Low', 'Medium', 'High', 'Critical'];
 
     if (mb_strlen($fullName) < 2) {

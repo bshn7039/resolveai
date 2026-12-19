@@ -172,7 +172,7 @@ $backUrl = $isPlatformAdmin ? 'admin.php' : ($isManager ? 'dashboard.php' : 'por
       <div class="nav-links">
         <a href="<?= e($backUrl) ?>">Back to Console</a>
         <a href="portal.php?workspace=<?= e(urlencode($ticket['workspace_slug'])) ?>">Customer Portal</a>
-        <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
+        <button type="button" id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Toggle color theme">Dark</button>
         <a href="logout.php" class="btn btn-outline btn-sm">Sign Out</a>
       </div>
     </nav>

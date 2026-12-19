@@ -6,94 +6,70 @@
   <title>ResolveAI — AI Customer Support &amp; Ticketing</title>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/validate.js" defer></script>
-  <script src="js/hero-graph.js" defer></script>
 </head>
-<body>
-  <header>
+<body class="page-home">
+  <header class="site-header">
     <nav aria-label="Main Navigation">
-      <a href="index.html" class="brand">
-        <img src="assets/logo.png" alt="ResolveAI" width="32" height="32">
+      <a href="index.html" class="brand brand-nav">
+        <img src="assets/logo.png" alt="" width="28" height="28">
         <span>ResolveAI</span>
       </a>
       <div class="nav-links">
+        <a href="about.html">About</a>
         <a href="portal.php?workspace=acme-cloud">Help Page</a>
         <a href="login.php">Sign In</a>
         <a href="register.php" class="btn btn-primary btn-sm">Get Started</a>
-        <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
+        <button type="button" id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Toggle color theme">Dark</button>
       </div>
     </nav>
   </header>
 
   <main>
-    <div class="container">
-      <section class="hero-centered" data-reveal data-delay="0">
-        <h1 class="hero-title">
-          Customer support that <span class="accent-word">resolves itself.</span>
-        </h1>
-        <p class="hero-sub">
-          Drop one line of code onto your website. Our AI chatbot answers customer questions instantly, and turns unresolved issues into clean support tickets.
-        </p>
-        <div class="hero-actions">
-          <a href="register.php" class="btn btn-primary">Create Workspace Free</a>
-          <a href="portal.php?workspace=acme-cloud" class="btn btn-outline">Try Customer Help Page &rarr;</a>
+    <section class="hero-simple" aria-label="ResolveAI">
+      <p class="hero-brand">ResolveAI</p>
+      <h1 class="hero-title">
+        Customer support that <em class="accent-word">resolves itself.</em>
+      </h1>
+      <p class="hero-sub">
+        Add a chat to your website. Customers get answers right away. Anything that still needs a person becomes a ticket your team can handle.
+      </p>
+      <div class="hero-actions">
+        <a href="register.php" class="btn btn-primary">Create Workspace Free</a>
+        <a href="portal.php?workspace=acme-cloud" class="btn btn-outline">Try the Help Page</a>
+      </div>
+    </section>
+
+    <div class="container home-body">
+      <section class="steps-row" data-reveal>
+        <div class="step-item">
+          <div class="step-num">01</div>
+          <h2>Add it to your site</h2>
+          <p class="muted-text">Paste one line of code, or share your help page link.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">02</div>
+          <h2>Customers just chat</h2>
+          <p class="muted-text">No account. They ask a question and get a clear answer.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">03</div>
+          <h2>You take the rest</h2>
+          <p class="muted-text">Open issues land in your inbox with the full conversation attached.</p>
         </div>
       </section>
 
-      <section class="stage-showcase" data-reveal data-delay="120" aria-label="Live AI Routing Visualization">
-        <div class="floating-cube-bg" aria-hidden="true">
-          <div class="iso-cube-wrap">
-            <div class="iso-cube">
-              <div class="cube-face cube-front"></div>
-              <div class="cube-face cube-back"></div>
-              <div class="cube-face cube-right"></div>
-              <div class="cube-face cube-left"></div>
-              <div class="cube-face cube-top"></div>
-              <div class="cube-face cube-bottom"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="graph-topbar">
-          <span><span class="live-dot"></span> Live Ticket Routing</span>
-          <button type="button" id="simulatePacketBtn" class="btn btn-outline btn-sm">Simulate Question</button>
-        </div>
-        <canvas id="propagationCanvas" aria-label="Interactive AI support routing graph"></canvas>
-        <div class="graph-footer">
-          <span id="graphTelemetry">Hover any node or click Simulate Question to watch AI triage in action.</span>
-          <span class="muted-text">Click the chat bubble in the corner to test the live widget &searr;</span>
-        </div>
-      </section>
-
-      <section class="steps-row" data-reveal data-delay="160">
-        <div class="step-item">
-          <div class="step-num">01 · EMBED</div>
-          <h3>Add to any website</h3>
-          <p class="muted-text">Paste one script tag onto your site or share your dedicated help link. No setup headaches.</p>
-        </div>
-        <div class="step-item">
-          <div class="step-num">02 · RESOLVE</div>
-          <h3>Customers chat with zero login</h3>
-          <p class="muted-text">Your customers ask the AI chatbot immediately and get instant troubleshooting without creating an account.</p>
-        </div>
-        <div class="step-item">
-          <div class="step-num">03 · MANAGE</div>
-          <h3>Your team handles the rest</h3>
-          <p class="muted-text">Unresolved chats convert into tracked tickets inside your company dashboard with SLA timers and AI reply drafts.</p>
-        </div>
-      </section>
-
-      <section class="embed-strip" data-reveal data-delay="200">
-        <p class="muted-text" style="margin-bottom:10px;">One-line website integration:</p>
-        <div class="code-pill">&lt;script src="widget.js" data-workspace="acme-cloud"&gt;&lt;/script&gt;</div>
+      <section class="embed-strip" data-reveal>
+        <h2 class="embed-heading">One line. Anywhere.</h2>
+        <p class="muted-text">Drop this on the site your customers already use.</p>
+        <pre class="code-pill" tabindex="0"><code>&lt;script src="widget.js" data-workspace="acme-cloud"&gt;&lt;/script&gt;</code></pre>
       </section>
     </div>
   </main>
 
   <footer>
-    <p>&copy; 2026 ResolveAI</p>
+    <p><a href="about.html">About</a> · &copy; 2026 ResolveAI</p>
   </footer>
 
-  <!-- Live embeddable widget running directly on the homepage -->
   <script src="widget.js" data-workspace="acme-cloud"></script>
 </body>
 </html>

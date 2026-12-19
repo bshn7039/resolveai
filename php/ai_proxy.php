@@ -101,21 +101,15 @@ $lower = strtolower((string) ($payload['message'] ?? ''));
 $category = 'Other';
 $productArea = 'Core Platform';
 
-if (preg_match('/vpn|wifi|wi-fi|lan|network|tunnel|dns|gateway/', $lower)) {
-    $category = 'Network & VPN';
-    $productArea = 'Cloud VPN';
-} elseif (preg_match('/sso|saml|okta|password|login|mfa|locked|access/', $lower)) {
-    $category = 'Access & SSO';
-    $productArea = 'SSO & Identity';
-} elseif (preg_match('/invoice|billing|stripe|webhook|payment|subscription/', $lower)) {
-    $category = 'Billing & Ops';
-    $productArea = 'Billing & API';
-} elseif (preg_match('/macbook|laptop|mdm|printer|monitor|hardware|device/', $lower)) {
-    $category = 'Hardware & Devices';
-    $productArea = 'Workstation Fleet';
-} elseif (preg_match('/software|api|app|export|audit|crash|502|500/', $lower)) {
-    $category = 'Software & SaaS';
-    $productArea = 'Core Platform';
+if (preg_match('/invoice|billing|payment|subscription|charge|refund/', $lower)) {
+    $category = 'Billing';
+    $productArea = 'Billing';
+} elseif (preg_match('/password|login|locked|access|account|sign in/', $lower)) {
+    $category = 'Account';
+    $productArea = 'Account';
+} elseif (preg_match('/bug|error|broken|app|order|product|not working/', $lower)) {
+    $category = 'Product';
+    $productArea = 'Product';
 }
 
 $priority = 'Medium';
@@ -126,7 +120,7 @@ if (preg_match('/production|outage|critical|all users|entire|down|p1/', $lower))
 }
 
 echo json_encode([
-    'reply'                  => '1. Confirm scope and affected users. 2. Check service status and recent configuration changes. 3. Submit this ticket with suggested triage values for immediate SLA routing.',
+    'reply'                  => "1. Say what you were trying to do.\n2. Say what happened instead.\n3. Open a ticket if you still need a person.",
     'suggested_category'     => $category,
     'suggested_priority'     => $priority,
     'suggested_product_area' => $productArea,

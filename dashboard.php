@@ -26,12 +26,15 @@ if (!$workspace) {
 
 $_SESSION['workspace_slug'] = (string) $workspace['slug'];
 
-$allowedCategories = ['Network & VPN', 'Hardware & Devices', 'Software & SaaS', 'Access & SSO', 'Billing & Ops', 'Other'];
+$allowedCategories = ['Billing', 'Account', 'Product', 'Other'];
 $allowedPriorities = ['Low', 'Medium', 'High', 'Critical'];
 $slaHoursMap = ['Critical' => 2, 'High' => 4, 'Medium' => 24, 'Low' => 48];
 
 $errors = [];
 $flashSuccess = isset($_GET['created']) ? 'Ticket created and routed to your business queue.' : '';
+if (isset($_GET['welcome'])) {
+    $flashSuccess = 'Workspace ready! Copy your 1-line widget script below or preview your Help Page.';
+}
 if (isset($_GET['deleted'])) {
     $flashSuccess = 'Ticket removed from your queue.';
 }
@@ -42,7 +45,7 @@ if (isset($_GET['saved_portal'])) {
 $old = [
     'title'        => '',
     'product_area' => (string) $workspace['product_name'],
-    'category'     => 'Software & SaaS',
+    'category'     => 'Product',
     'priority'     => 'Medium',
     'customer_id'  => '',
     'location'     => '',
@@ -170,7 +173,7 @@ $portalUrl = 'portal.php?workspace=' . urlencode((string) $workspace['slug']);
       <div class="nav-links">
         <a href="dashboard.php">Tickets</a>
         <a href="<?= e($portalUrl) ?>">Help Page</a>
-        <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
+        <button type="button" id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Toggle color theme">Dark</button>
         <a href="logout.php" class="btn btn-outline btn-sm">Sign Out (<?= e($fullName) ?>)</a>
       </div>
     </nav>
@@ -231,7 +234,7 @@ $portalUrl = 'portal.php?workspace=' . urlencode((string) $workspace['slug']);
           <input type="hidden" name="action" value="create_ticket">
           <div class="form-group">
             <label for="ticketTitle">Incident Title</label>
-            <input type="text" id="ticketTitle" name="title" value="<?= e($old['title']) ?>" placeholder="e.g. Customer SSO login returning 403" required>
+            <input type="text" id="ticketTitle" name="title" value="<?= e($old['title']) ?>" placeholder="e.g. Cannot sign in after a password reset" required>
           </div>
           <div class="cards">
             <div class="form-group">

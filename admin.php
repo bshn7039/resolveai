@@ -15,7 +15,7 @@ $errors = [];
 $flash = '';
 
 $allowedPlans = ['Growth', 'Business AI', 'Enterprise'];
-$allowedCategories = ['Network & VPN', 'Hardware & Devices', 'Software & SaaS', 'Access & SSO', 'Billing & Ops', 'Other'];
+$allowedCategories = ['Billing', 'Account', 'Product', 'Other'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
@@ -118,7 +118,7 @@ $totalDeflections = array_sum(array_map(fn($w) => (int) $w['deflections_count'],
         <a href="admin.php">Workspaces</a>
         <a href="portal.php?workspace=acme-cloud">Sample Help Page</a>
         <a href="index.html">Home</a>
-        <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
+        <button type="button" id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Toggle color theme">Dark</button>
         <a href="logout.php" class="btn btn-outline btn-sm">Sign Out (<?= e($fullName) ?>)</a>
       </div>
     </nav>

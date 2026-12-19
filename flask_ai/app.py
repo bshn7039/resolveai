@@ -17,12 +17,10 @@ app = Flask(__name__)
 DEEPSEEK_API_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/") + "/chat/completions"
 
 FALLBACK_TIPS = {
-    "Network & VPN": "1. Verify WireGuard/VPN gateway health and regional failover. 2. Check DNS & split-tunnel routes. 3. Submit with site/region details for NOC escalation.",
-    "Access & SSO": "1. Confirm SAML NameID/attribute mapping in Okta/IdP. 2. Verify system clock sync and user provisioning status. 3. Submit an Access & SSO ticket for identity team review.",
-    "Billing & Ops": "1. Inspect webhook delivery logs and HTTP timeout thresholds. 2. Confirm Stripe/payment webhook secret rotation. 3. Submit with invoice or event ID.",
-    "Hardware & Devices": "1. Check MDM enrollment profile and FileVault escrow status. 2. Verify power/display connections. 3. Attach office location for endpoint dispatch.",
-    "Software & SaaS": "1. Check application service status and recent deployment logs. 2. Capture exact HTTP status or stack trace. 3. Submit for engineering triage.",
-    "Other": "1. Document reproduction steps and affected users. 2. Check Knowledge Base runbooks. 3. Submit this ticket for SLA-tracked assignment.",
+    "Billing": "1. Check the latest invoice or charge. 2. Confirm the payment method on file. 3. Open a ticket with the amount and date.",
+    "Account": "1. Try a password reset. 2. Confirm the email on the account. 3. Open a ticket if you still cannot sign in.",
+    "Product": "1. Refresh and try the same step again. 2. Note what you expected to happen. 3. Open a ticket with those details.",
+    "Other": "1. Describe what you were trying to do. 2. Say what happened instead. 3. Open a ticket so the team can follow up.",
 }
 
 
@@ -30,18 +28,14 @@ def triage_issue(message: str) -> tuple[str, str, str]:
     """Rule-based keyword auto-triage returning (category, priority, product_area)."""
     text = message.lower()
 
-    if any(k in text for k in ("vpn", "wifi", "wi-fi", "lan", "network", "tunnel", "dns", "gateway")):
-        category, product_area = "Network & VPN", "Cloud VPN"
-    elif any(k in text for k in ("sso", "saml", "okta", "password", "login", "mfa", "locked", "access")):
-        category, product_area = "Access & SSO", "SSO & Identity"
-    elif any(k in text for k in ("invoice", "billing", "stripe", "webhook", "payment", "subscription")):
-        category, product_area = "Billing & Ops", "Billing & API"
-    elif any(k in text for k in ("macbook", "laptop", "mdm", "printer", "monitor", "hardware", "device")):
-        category, product_area = "Hardware & Devices", "Workstation Fleet"
-    elif any(k in text for k in ("software", "api", "app", "export", "audit", "crash", "502", "500")):
-        category, product_area = "Software & SaaS", "Core Platform"
+    if any(k in text for k in ("invoice", "billing", "payment", "subscription", "charge", "refund")):
+        category, product_area = "Billing", "Billing"
+    elif any(k in text for k in ("password", "login", "locked", "access", "account", "sign in")):
+        category, product_area = "Account", "Account"
+    elif any(k in text for k in ("bug", "error", "broken", "app", "order", "product", "not working")):
+        category, product_area = "Product", "Product"
     else:
-        category, product_area = "Other", "Core Platform"
+        category, product_area = "Other", "General"
 
     if any(k in text for k in ("production", "outage", "critical", "all users", "entire", "down", "p1")):
         priority = "Critical"
@@ -105,8 +99,8 @@ def chat():
     if os.getenv("DEEPSEEK_API_KEY"):
         try:
             ai_text = call_deepseek(
-                "You are ResolveAI, an enterprise IT & SaaS support diagnostic assistant. "
-                "Provide 3 concise, safe troubleshooting steps in under 75 words.",
+                "You are ResolveAI, a friendly customer support assistant. "
+                "Give 3 short, plain-language steps in under 75 words.",
                 msg,
             )
             if ai_text:
@@ -138,7 +132,7 @@ def portal_chat():
     source = "fallback"
     reply = (
         f"For {product}: {FALLBACK_TIPS[category]} "
-        f"If unresolved, click 'Escalate to Support Ticket' to notify the {business} team."
+        f"If that does not fix it, open a ticket so the {business} team can help."
     )
 
     if os.getenv("DEEPSEEK_API_KEY"):
@@ -173,16 +167,16 @@ def draft_reply():
         return jsonify(error="Ticket title or description is required"), 400
 
     draft = (
-        f"Hi,\n\nThank you for flagging \"{title}\". Our {category or 'support'} team is actively investigating "
-        "this incident and validating root cause. Could you confirm if any additional users or regions are affected?\n\n"
-        "Best regards,\nResolveAI Support Engineering"
+        f"Hi,\n\nThanks for writing about \"{title}\". We are looking into it now. "
+        "Reply here if anything else would help us understand what happened.\n\n"
+        "Best,\nSupport"
     )
     source = "fallback"
 
     if os.getenv("DEEPSEEK_API_KEY"):
         try:
             ai_draft = call_deepseek(
-                "You are a senior B2B SaaS support engineer drafting a polite, clear, actionable customer reply (under 110 words).",
+                "You draft a short, polite customer support reply in plain language (under 110 words).",
                 f"Ticket Title: {title}\nCategory: {category}\nDescription: {desc}",
             )
             if ai_draft:

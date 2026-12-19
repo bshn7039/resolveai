@@ -5,6 +5,8 @@ CREATE DATABASE IF NOT EXISTS resolveai
 
 USE resolveai;
 
+DROP TABLE IF EXISTS password_resets;
+DROP TABLE IF EXISTS login_attempts;
 DROP TABLE IF EXISTS ticket_replies;
 DROP TABLE IF EXISTS tickets;
 DROP TABLE IF EXISTS users;
@@ -17,7 +19,7 @@ CREATE TABLE workspaces (
   slug VARCHAR(60) NOT NULL UNIQUE,
   product_name VARCHAR(100) NOT NULL,
   plan ENUM('Growth', 'Business AI', 'Enterprise') NOT NULL DEFAULT 'Business AI',
-  brand_color VARCHAR(20) NOT NULL DEFAULT '#4f46e5',
+  brand_color VARCHAR(20) NOT NULL DEFAULT '#c91845',
   welcome_message VARCHAR(255) NOT NULL DEFAULT 'Hi! Ask our AI assistant anything or open a support ticket.',
   deflections_count INT NOT NULL DEFAULT 0,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
@@ -51,7 +53,7 @@ CREATE TABLE tickets (
   assigned_to INT NULL,
   product_area VARCHAR(80) NOT NULL DEFAULT 'Core Product',
   title VARCHAR(150) NOT NULL,
-  category ENUM('Network & VPN', 'Hardware & Devices', 'Software & SaaS', 'Access & SSO', 'Billing & Ops', 'Other') NOT NULL DEFAULT 'Other',
+  category ENUM('Billing', 'Account', 'Product', 'Other') NOT NULL DEFAULT 'Other',
   priority ENUM('Low', 'Medium', 'High', 'Critical') NOT NULL DEFAULT 'Medium',
   description TEXT NOT NULL,
   location VARCHAR(100) NULL,
@@ -76,10 +78,29 @@ CREATE TABLE ticket_replies (
   CONSTRAINT fk_replies_sender FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE password_resets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_resets_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE login_attempts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(120) NOT NULL,
+  ip_address VARCHAR(45) NOT NULL,
+  attempted_at DATETIME NOT NULL,
+  INDEX idx_attempts_email_time (email, attempted_at),
+  INDEX idx_attempts_ip_time (ip_address, attempted_at)
+) ENGINE=InnoDB;
+
 -- Seed Workspaces
 INSERT INTO workspaces (name, slug, product_name, plan, brand_color, welcome_message, deflections_count, is_active) VALUES
-('Acme Cloud Inc.', 'acme-cloud', 'Acme Cloud & VPN Suite', 'Enterprise', '#4f46e5', 'Welcome to Acme Cloud Support! Chat with our AI assistant for instant setup & outage help.', 14, 1),
-('FinTech Ops', 'fintech-ops', 'FinTech Billing & Ledger API', 'Business AI', '#0d9488', 'Need help with webhooks, API keys, or invoices? Ask FinTech Ops AI first.', 9, 1);
+('Acme Cloud Inc.', 'acme-cloud', 'Acme Cloud', 'Enterprise', '#c91845', 'Welcome to Acme Cloud Support. Ask a question, or open a ticket if you still need a person.', 14, 1),
+('FinTech Ops', 'fintech-ops', 'FinTech Billing', 'Business AI', '#0f766e', 'Need help with a payment or an invoice? Start here.', 9, 1);
 
 -- Demo Accounts across all 3 views:
 -- View 1 (Platform Admin):    admin@resolveai.io / Admin@123
@@ -95,14 +116,14 @@ INSERT INTO users (workspace_id, full_name, job_title, department, email, phone,
 (2, 'Samira Khan', 'Payments Engineer', 'Engineering', 'sam@client-fintech.io', '4155550177', '$2y$10$nO5wrV3BDZE4sx8sWQYEMOaAwL.kJFO1pj0ZN826IcTbFgbzP.PxO', 'customer');
 
 INSERT INTO tickets (workspace_id, ticket_code, customer_id, assigned_to, product_area, title, category, priority, description, location, status, sla_due_at, resolved_at) VALUES
-(1, 'INC-1001', 4, 2, 'Acme Cloud VPN', 'EU-West WireGuard tunnel dropping every 3 minutes', 'Network & VPN', 'Critical', 'Our remote engineering team loses connectivity on gateway eu-west-2 every 180 seconds.', 'London Office · Floor 3', 'Open', DATE_ADD(NOW(), INTERVAL 2 HOUR), NULL),
-(1, 'INC-1002', 4, 2, 'Acme SSO', 'Okta SAML NameID error for newly invited admins', 'Access & SSO', 'High', 'New admins see Invalid NameID format when signing in through Okta SAML.', 'Remote · 51.50720, -0.12760', 'In Progress', DATE_ADD(NOW(), INTERVAL 4 HOUR), NULL),
-(1, 'INC-1003', 4, 2, 'Acme MDM Agent', 'macOS Sequoia MDM FileVault escrow pending', 'Hardware & Devices', 'Medium', 'Two M4 MacBooks stay stuck on FileVault key escrow pending after enrollment.', 'Austin Hub', 'Resolved', DATE_SUB(NOW(), INTERVAL 2 HOUR), NOW()),
-(2, 'INC-1004', 5, 3, 'Billing Webhook API', 'Stripe renewal webhook returning 502 timeout on v2', 'Billing & Ops', 'High', 'Monthly subscription renewal webhooks time out after 5 seconds on our live endpoint.', 'New York Office', 'Waiting on Customer', DATE_ADD(NOW(), INTERVAL 5 HOUR), NULL),
-(2, 'INC-1005', 5, 3, 'Ledger Export', 'Enable automated XML audit exports for Q4 close', 'Software & SaaS', 'Low', 'Requesting XML export permissions enabled for our finance audit team.', 'New York Office', 'Resolved', DATE_SUB(NOW(), INTERVAL 10 HOUR), NOW());
+(1, 'INC-1001', 4, 2, 'Acme Cloud', 'Cannot sign in after a password reset', 'Account', 'High', 'I reset my password and still see an error when I try to sign in.', 'London', 'Open', DATE_ADD(NOW(), INTERVAL 4 HOUR), NULL),
+(1, 'INC-1002', 4, 2, 'Acme Cloud', 'Report download stays blank', 'Product', 'Medium', 'The monthly report opens, but the page stays empty.', 'Remote', 'In Progress', DATE_ADD(NOW(), INTERVAL 24 HOUR), NULL),
+(1, 'INC-1003', 4, 2, 'Acme Cloud', 'Need a copy of last month’s invoice', 'Billing', 'Low', 'Please resend the invoice from last month to this email.', 'Austin', 'Resolved', DATE_SUB(NOW(), INTERVAL 2 HOUR), NOW()),
+(2, 'INC-1004', 5, 3, 'FinTech Billing', 'Card was charged twice', 'Billing', 'High', 'Our card shows two charges for the same monthly plan.', 'New York', 'Waiting on Customer', DATE_ADD(NOW(), INTERVAL 5 HOUR), NULL),
+(2, 'INC-1005', 5, 3, 'FinTech Billing', 'Please add a teammate to the account', 'Account', 'Low', 'We need one more person to view invoices.', 'New York', 'Resolved', DATE_SUB(NOW(), INTERVAL 10 HOUR), NOW());
 
 INSERT INTO ticket_replies (ticket_id, sender_id, is_internal, message) VALUES
-(1, 2, 1, 'Internal manager note: Checking edge router bgp-eu-02 telemetry before posting ETA.'),
-(1, 2, 0, 'Hi Dana, we detected intermittent BGP flapping on eu-west-2 and are failing traffic over now.'),
-(2, 2, 0, 'Could you paste a redacted SAML XML assertion from one affected login attempt?'),
-(4, 3, 0, 'We raised your webhook timeout ceiling to 15s and replayed the last 3 failed events. Please confirm.');
+(1, 2, 1, 'Asked Dana to try the reset link from a private window before we reply again.'),
+(1, 2, 0, 'Hi Dana, we sent a fresh sign-in link. Please try that and tell us if it still fails.'),
+(2, 2, 0, 'Which report were you opening, and about what time did the page go blank?'),
+(4, 3, 0, 'We found the extra charge and started a refund. Please confirm once it appears on your card.');

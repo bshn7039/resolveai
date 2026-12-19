@@ -40,7 +40,7 @@ $lookupEmail = strtolower(trim((string) ($_GET['email'] ?? $createdEmail)));
 $trackedTicket = null;
 $trackedReplies = [];
 
-$allowedCategories = ['Network & VPN', 'Hardware & Devices', 'Software & SaaS', 'Access & SSO', 'Billing & Ops', 'Other'];
+$allowedCategories = ['Billing', 'Account', 'Product', 'Other'];
 $allowedPriorities = ['Low', 'Medium', 'High', 'Critical'];
 $slaHoursMap = ['Critical' => 2, 'High' => 4, 'Medium' => 24, 'Low' => 48];
 
@@ -195,9 +195,10 @@ if ($lookupCode !== '' && filter_var($lookupEmail, FILTER_VALIDATE_EMAIL)) {
           <a href="dashboard.php">&larr; Team Dashboard</a>
         <?php else: ?>
           <a href="index.html">Home</a>
+          <a href="about.html">About</a>
           <a href="login.php">Team Sign In</a>
         <?php endif; ?>
-        <button type="button" id="themeToggle" class="btn btn-outline btn-sm">Dark Mode</button>
+        <button type="button" id="themeToggle" class="btn btn-ghost btn-sm" aria-label="Toggle color theme">Dark</button>
       </div>
     </nav>
   </header>

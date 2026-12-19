@@ -5,11 +5,11 @@
 
 declare(strict_types=1);
 
-function start_secure_session(): void
+function start_secure_session(int $lifetime = 0): void
 {
     if (session_status() === PHP_SESSION_NONE) {
         session_set_cookie_params([
-            'lifetime' => 0,
+            'lifetime' => $lifetime,
             'path'     => '/',
             'httponly' => true,
             'samesite' => 'Lax',

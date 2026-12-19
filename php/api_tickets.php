@@ -31,7 +31,7 @@ $filterWsId = filter_input(INPUT_GET, 'workspace_id', FILTER_VALIDATE_INT);
 
 $allowedStatuses = ['Open', 'In Progress', 'Waiting on Customer', 'Resolved'];
 $allowedPriorities = ['Low', 'Medium', 'High', 'Critical'];
-$allowedCategories = ['Network & VPN', 'Hardware & Devices', 'Software & SaaS', 'Access & SSO', 'Billing & Ops', 'Other'];
+$allowedCategories = ['Billing', 'Account', 'Product', 'Other'];
 
 if ($status !== '' && !in_array($status, $allowedStatuses, true)) {
     $status = '';

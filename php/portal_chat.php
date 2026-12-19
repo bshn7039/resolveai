@@ -107,16 +107,12 @@ $lower = strtolower($message);
 $category = 'Other';
 $priority = 'Medium';
 
-if (preg_match('/vpn|wifi|wi-fi|lan|network|tunnel|dns|gateway/', $lower)) {
-    $category = 'Network & VPN';
-} elseif (preg_match('/sso|saml|okta|password|login|mfa|locked|access/', $lower)) {
-    $category = 'Access & SSO';
-} elseif (preg_match('/invoice|billing|stripe|webhook|payment|subscription/', $lower)) {
-    $category = 'Billing & Ops';
-} elseif (preg_match('/macbook|laptop|mdm|printer|monitor|hardware|device/', $lower)) {
-    $category = 'Hardware & Devices';
-} elseif (preg_match('/software|api|app|export|audit|crash|502|500/', $lower)) {
-    $category = 'Software & SaaS';
+if (preg_match('/invoice|billing|payment|subscription|charge|refund/', $lower)) {
+    $category = 'Billing';
+} elseif (preg_match('/password|login|locked|access|account|sign in/', $lower)) {
+    $category = 'Account';
+} elseif (preg_match('/bug|error|broken|app|order|product|not working/', $lower)) {
+    $category = 'Product';
 }
 
 if (preg_match('/production|outage|critical|all users|entire|down|p1/', $lower)) {
